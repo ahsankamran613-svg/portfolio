@@ -35,13 +35,26 @@ interface HeroInteractiveMascotProps {
   ctaCue?: HeroCtaCue;
 }
 
-const QUIPS = [
-  'Boop received! Running at 120 FPS ⚡',
-  'Zero hallucinations, 100% solar vibes ✨',
-  'Try dragging & flicking me around!',
-  'Pet my head back & forth for a surprise ✦',
-  'Triple-click me to ignite Supernova 🔥',
-  'KubeHeal + Rentillect = pure gold 🏆',
+const PROJECT_ACTION_QUIPS = [
+  'Rentillect: answering Roman Urdu tenancy law queries at 91% accuracy ⚖️',
+  'DataGenie: running self-fixing read-only SQL across 212 passing tests 📊',
+  'SkyCast: competing 5 ML & LSTM models for live Lahore AQI forecasts 🌤️',
+  'Measured RAG: finding exact policy citations in 4.2s with zero guessing 📚',
+  'KubeHeal: diagnosing crashing K8s pods & opening safe GitHub PRs 🛡️',
+];
+
+const THINK_ACTIONS = [
+  'SkyCast: running SHAP & LIME to explain Lahore AQI shifts...',
+  'Measured RAG: grading 50 benchmark questions with Ragas...',
+  'DataGenie: checking SQL queries & scanning for data anomalies...',
+  'KubeHeal: verifying 3-layer RBAC locks across 8 K8s workloads...',
+  'Rentillect: verifying CNIC & matching 6 regional tenancy laws...',
+];
+
+const WAVE_GREETINGS = [
+  'Hi! I’m KODA — ask me about Rentillect, DataGenie, SkyCast, EvalRag & KubeHeal 👋',
+  'Hey there! Click me to see what Ahsan’s 5 AI systems are doing right now ✨',
+  'Welcome! KubeHeal is guarding K8s & SkyCast is watching Lahore weather 👋',
 ];
 
 const ORBIT_BADGES = [
@@ -59,6 +72,8 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
   const idleTimeoutRef = useRef<number | null>(null);
   const clickTimestampsRef = useRef<number[]>([]);
   const quipIndexRef = useRef(0);
+  const thinkIndexRef = useRef(0);
+  const waveIndexRef = useRef(0);
   const particleIdRef = useRef(0);
   const isVisibleRef = useRef(true);
   const stageCenterRef = useRef({ cx: 0, cy: 0 });
@@ -298,7 +313,11 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
     setHopTrigger((h) => h + 1);
     setInteractions((n) => n + 1);
     spawnParticles(10, ['⚡', '✦', '★', '◆', '1', '0'], ['#fde047', '#c084fc', '#fb923c', '#f59e0b']);
-    triggerTemporaryMood('supernova', 'SUPERNOVA OVERCLOCK ⚡ Solar Core Maxed!', 2800);
+    triggerTemporaryMood(
+      'supernova',
+      'ALL 5 SYSTEMS LIVE ⚡ 91% Urdu AI · 212 SQL Tests · 98.2% RAG · 0 K8s Edits!',
+      3000,
+    );
   }, [spawnParticles, triggerTemporaryMood]);
 
   const handleMascotClick = () => {
@@ -316,20 +335,24 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
       clickTimestampsRef.current = [];
       setSpinAngle((a) => a + 360);
       spawnParticles(10, ['⚡', '✦', '★', '◆', '1', '0'], ['#fde047', '#c084fc', '#fb923c']);
-      triggerTemporaryMood('supernova', 'TRIPLE-CLICK SUPERNOVA ⚡ Core Overclocked!', 2800);
+      triggerTemporaryMood(
+        'supernova',
+        'SUPERNOVA ⚡ Rentillect, DataGenie, SkyCast, EvalRag & KubeHeal at 100%!',
+        3000,
+      );
       return;
     }
 
     if (clickTimestampsRef.current.length === 2) {
       spawnParticles(6, ['✦', '★', '⚡'], ['#fde047', '#f59e0b', '#c084fc']);
-      triggerTemporaryMood('spark', 'Charging solar core... one more click!', 1800);
+      triggerTemporaryMood('spark', 'KubeHeal & SkyCast warming up... one more click!', 1800);
       return;
     }
 
-    const quip = QUIPS[quipIndexRef.current % QUIPS.length];
+    const quip = PROJECT_ACTION_QUIPS[quipIndexRef.current % PROJECT_ACTION_QUIPS.length];
     quipIndexRef.current += 1;
     spawnParticles(6, ['✦', '★', '•'], ['#fbbf24', '#fde68a', '#fb923c']);
-    triggerTemporaryMood('happy', quip, 2200);
+    triggerTemporaryMood('happy', quip, 2600);
   };
 
   // Head-petting detector on pointer sweep across KODA
@@ -345,7 +368,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
             petFlipsRef.current = 0;
             setInteractions((n) => n + 1);
             spawnParticles(7, ['✦', '★', '✨'], ['#fde047', '#fbbf24', '#c084fc']);
-            triggerTemporaryMood('purr', 'Hehe, head pats unlocked! Solar purr ✨', 2300);
+            triggerTemporaryMood('purr', 'Solar purr ✨ 0 data leaks on Rentillect & 100% honest RAG!', 2500);
           }
         }
         petDirRef.current = dir;
@@ -362,14 +385,18 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
   const handleWave = () => {
     setInteractions((n) => n + 1);
     setHopTrigger((h) => h + 1);
+    const greeting = WAVE_GREETINGS[waveIndexRef.current % WAVE_GREETINGS.length];
+    waveIndexRef.current += 1;
     spawnParticles(6, ['👋', '✦', '★'], ['#fbbf24', '#fde047', '#fb923c']);
-    triggerTemporaryMood('happy', 'Hey! I’m KODA — Ahsan’s solar AI sidekick.', 2400);
+    triggerTemporaryMood('happy', greeting, 2700);
   };
 
   const handleThink = () => {
     setInteractions((n) => n + 1);
+    const thought = THINK_ACTIONS[thinkIndexRef.current % THINK_ACTIONS.length];
+    thinkIndexRef.current += 1;
     spawnParticles(5, ['λ', '0', '1', '∑'], ['#c084fc', '#a855f7', '#fbbf24']);
-    triggerTemporaryMood('think', 'Checking RAG citations & K8s guardrails...', 2500);
+    triggerTemporaryMood('think', thought, 2700);
   };
 
   const isSupernova = mood === 'supernova';

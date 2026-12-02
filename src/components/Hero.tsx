@@ -45,9 +45,17 @@ export function Hero() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.06 }}
-              className="font-mono-label text-xs sm:text-sm uppercase tracking-[0.14em] text-[var(--text-muted)]"
+              className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-base sm:text-lg tracking-tight"
             >
-              {SITE_CONFIG.roleKicker}
+              <span className="font-display font-bold text-[var(--text-primary)]">
+                {SITE_CONFIG.name}
+              </span>
+              <span aria-hidden="true" className="text-[var(--accent)] font-bold">
+                ·
+              </span>
+              <span className="font-semibold text-[var(--text-secondary)]">
+                AI &amp; Data Science Engineer
+              </span>
             </motion.p>
 
             <motion.h1
