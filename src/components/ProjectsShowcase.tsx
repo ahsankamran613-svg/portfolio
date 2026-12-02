@@ -1,0 +1,212 @@
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowUpRight, Github, Lock } from 'lucide-react';
+import { PROJECTS, type ProjectItem } from '@/data/portfolio';
+import { BrandIcon } from './BrandIcon';
+import { ProjectPreview } from './ProjectPreview';
+import { ProjectVisualStage } from './ProjectVisualStage';
+
+interface ProjectsShowcaseProps {
+  onExpandProject: (project: ProjectItem) => void;
+}
+
+export function ProjectsShowcase({ onExpandProject }: ProjectsShowcaseProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+
+  useEffect(() => {
+    const elements = cardRefs.current.filter((el): el is HTMLElement => el !== null);
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
+        if (visible.length > 0) {
+          const idx = Number(visible[0].target.getAttribute('data-project-index'));
+          if (!Number.isNaN(idx)) {
+            setActiveIndex(idx);
+          }
+        }
+      },
+      { rootMargin: '-25% 0px -45% 0px', threshold: [0.15, 0.35, 0.6] },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const handleSelectProject = (index: number) => {
+    setActiveIndex(index);
+    const target = cardRefs.current[index];
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  return (
+    <section id="work" className="relative py-20 sm:py-24 scroll-mt-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* Section Heading */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.45 }}
+          className="mb-12 max-w-2xl"
+        >
+          <p className="font-mono-label text-xs uppercase tracking-[0.16em] text-[var(--accent)] mb-2">
+            03 · Selected Work (5 Projects)
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)]">
+            Real problems, plain results, zero black-box hype.
+          </h2>
+          <p className="mt-3 text-base text-[var(--text-muted)] leading-relaxed">
+            Scroll through each project to see how it works under the hood—click any preview card to
+            inspect it up close.
+          </p>
+        </motion.div>
+
+        {/* Hybrid Sticky Split-Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Sticky Left Architecture Stage (5 cols on desktop) */}
+          <div className="hidden lg:block lg:col-span-5 sticky top-24">
+            <ProjectVisualStage
+              projects={PROJECTS}
+              activeIndex={activeIndex}
+              onSelectProject={handleSelectProject}
+            />
+          </div>
+
+          {/* Scrolling Right Project Cards (7 cols on desktop) */}
+          <div className="lg:col-span-7 space-y-8">
+            {PROJECTS.map((project, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <motion.article
+                  key={project.id}
+                  ref={(el) => {
+                    cardRefs.current[idx] = el;
+                  }}
+                  data-project-index={idx}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.45 }}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  className={`rounded-3xl border bg-[var(--bg-surface)] p-5 sm:p-7 shadow-[var(--shadow-card)] transition-colors duration-300 ${
+                    isActive ? 'border-[var(--accent-border)]' : 'border-[var(--border)]'
+                  }`}
+                >
+                  {/* Card Top Meta */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono-label text-xs font-semibold rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] px-2.5 py-0.5 text-[var(--accent)]">
+                        {project.indexLabel}
+                      </span>
+                      <span className="font-mono-label text-xs text-[var(--text-muted)]">
+                        {project.roleTag}
+                      </span>
+                    </div>
+
+                    {/* Links */}
+                    <div className="flex items-center gap-2">
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors"
+                        >
+                          Live Site
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      )}
+                      {project.githubUrl ? (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-stage)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                        >
+                          <Github className="h-3.5 w-3.5" />
+                          GitHub
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-stage)] px-3 py-1.5 text-xs text-[var(--text-muted)]">
+                          <Lock className="h-3 w-3" />
+                          FYP · Demo on request
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Title & Plain-English Headline */}
+                  <h3 className="font-display text-2xl sm:text-[26px] font-bold text-[var(--text-primary)]">
+                    {project.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm sm:text-base font-medium text-[var(--text-secondary)] leading-snug">
+                    {project.plainHeadline}
+                  </p>
+
+                  {/* 16:10 Clickable Preview */}
+                  <div className="my-5">
+                    <ProjectPreview
+                      project={project}
+                      onExpand={() => onExpandProject(project)}
+                    />
+                  </div>
+
+                  {/* Easy-Word Stat Pills */}
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {project.stats.map((stat) => (
+                      <span
+                        key={stat.label}
+                        className={`rounded-full px-3 py-1 font-mono-label text-xs font-medium border ${
+                          stat.highlight
+                            ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]'
+                            : 'bg-[var(--bg-stage)] border-[var(--border)] text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {stat.label}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Plain-English Summary + 3 Impact Bullets */}
+                  <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-4">
+                    {project.summary}
+                  </p>
+
+                  <ul className="space-y-2 text-sm text-[var(--text-muted)] leading-relaxed mb-5">
+                    {project.bullets.map((bullet) => (
+                      <li key={bullet} className="flex items-start gap-2.5">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Tech Stack Row */}
+                  <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-[var(--border)]">
+                    {project.tech.map((t) => (
+                      <span
+                        key={t.name}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-stage)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]"
+                      >
+                        <BrandIcon iconKey={t.iconKey} size={14} />
+                        {t.name}
+                      </span>
+                    ))}
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
