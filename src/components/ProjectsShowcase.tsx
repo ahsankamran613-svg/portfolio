@@ -143,10 +143,14 @@ export function ProjectsShowcase({ onExpandProject }: ProjectsShowcaseProps) {
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors"
+                          className="group/live inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-xs sm:text-[13px] font-bold text-white ring-1 ring-emerald-300/45 shadow-[0_0_20px_rgba(16,185,129,0.45)] hover:bg-[var(--accent-hover)] hover:-translate-y-0.5 hover:shadow-[0_0_26px_rgba(16,185,129,0.65)] transition-all"
                         >
+                          <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+                          </span>
                           Live Site
-                          <ArrowUpRight className="h-3.5 w-3.5" />
+                          <ArrowUpRight className="h-4 w-4 transition-transform group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" />
                         </a>
                       )}
                       {project.githubUrl ? (
