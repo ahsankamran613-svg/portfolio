@@ -18,24 +18,49 @@ export function ProjectsShowcase({ onExpandProject }: ProjectsShowcaseProps) {
     const elements = cardRefs.current.filter((el): el is HTMLElement => el !== null);
     if (elements.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+    let rafId: number | null = null;
 
-        if (visible.length > 0) {
-          const idx = Number(visible[0].target.getAttribute('data-project-index'));
-          if (!Number.isNaN(idx)) {
-            setActiveIndex(idx);
-          }
+    // Pick whichever project card currently spans or sits closest to the upper-middle focus line
+    // (works identically regardless of card height, fixing delayed trigger on taller cards like Measured RAG)
+    const updateActiveByFocusLine = () => {
+      rafId = null;
+      const focusY = window.innerHeight * 0.38;
+      let bestIdx = 0;
+      let bestDistance = Number.POSITIVE_INFINITY;
+
+      for (let i = 0; i < elements.length; i += 1) {
+        const rect = elements[i].getBoundingClientRect();
+        // If the focus line sits directly inside this card, select it immediately
+        if (rect.top <= focusY && rect.bottom >= focusY) {
+          bestIdx = i;
+          bestDistance = 0;
+          break;
         }
-      },
-      { rootMargin: '-25% 0px -45% 0px', threshold: [0.15, 0.35, 0.6] },
-    );
+        const dist = Math.min(Math.abs(rect.top - focusY), Math.abs(rect.bottom - focusY));
+        if (dist < bestDistance) {
+          bestDistance = dist;
+          bestIdx = i;
+        }
+      }
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      setActiveIndex((prev) => (prev === bestIdx ? prev : bestIdx));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateActiveByFocusLine);
+      }
+    };
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    scheduleUpdate();
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const handleSelectProject = (index: number) => {

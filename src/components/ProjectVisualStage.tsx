@@ -365,13 +365,13 @@ export function ProjectVisualStage({
 
       {/* Animated SVG Stage */}
       <div className="my-5 min-h-[245px] flex items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--bg-canvas)]/60 p-3">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeProject.id}
-            initial={{ opacity: 0, y: 10, scale: 0.98 }}
+            initial={{ opacity: 0, y: 6, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.28 }}
+            exit={{ opacity: 0, y: -6, scale: 0.99 }}
+            transition={{ duration: 0.14, ease: 'easeOut' }}
             className="w-full"
           >
             {renderDiagram()}
