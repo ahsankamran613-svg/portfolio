@@ -32,6 +32,7 @@ export function VibratingCursor() {
   const rafRef = useRef<number | null>(null);
   const burstIdRef = useRef(0);
   const visibleRef = useRef(false);
+  const lastTargetRef = useRef<EventTarget | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -113,9 +114,13 @@ export function VibratingCursor() {
       }
       scheduleLoop();
 
-      const target = e.target as HTMLElement | null;
-      const interactive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
-      setIsInteractive((prev) => (prev === interactive ? prev : interactive));
+      // Only query closest() when crossing into a new DOM element
+      if (e.target !== lastTargetRef.current) {
+        lastTargetRef.current = e.target;
+        const target = e.target as HTMLElement | null;
+        const interactive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
+        setIsInteractive((prev) => (prev === interactive ? prev : interactive));
+      }
     };
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -176,7 +181,11 @@ export function VibratingCursor() {
   const ringClass = isInteractive ? 'cursor-vibrate-ring-fast' : 'cursor-vibrate-ring';
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100] overflow-hidden">
+    <div
+      aria-hidden="true"
+      style={{ contain: 'layout style' }}
+      className="pointer-events-none fixed inset-0 z-[100] overflow-hidden"
+    >
       {/* Tactile Click Shockwaves + Bright Red Micro-Sparks */}
       {bursts.map((burst) => (
         <div key={burst.id}>

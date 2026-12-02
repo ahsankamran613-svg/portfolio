@@ -21,7 +21,7 @@ export function Navbar({ activeSection, theme, onToggleTheme }: NavbarProps) {
     <header className="fixed top-4 inset-x-0 z-40 flex justify-center px-2 sm:px-6 pointer-events-none">
       <nav
         aria-label="Primary navigation"
-        className="pointer-events-auto max-w-[calc(100vw-16px)] flex items-center gap-0.5 sm:gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-glass)] px-1.5 sm:px-3 py-1.5 backdrop-blur-xl shadow-[var(--shadow-pill)] transition-colors duration-300"
+        className="pointer-events-auto max-w-[calc(100vw-16px)] flex items-center gap-0.5 sm:gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-glass)] px-1.5 sm:px-3 py-1.5 backdrop-blur-md shadow-[var(--shadow-pill)] transition-colors duration-300 [transform:translateZ(0)]"
       >
         {/* Brand pill */}
         <a

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { TECH_CATEGORIES, TECH_STACK, type TechCategory } from '@/data/portfolio';
 import { BrandIcon } from './BrandIcon';
 
@@ -8,6 +8,21 @@ const ROW_TWO_LOGOS = TECH_STACK.filter((t) => t.featured).slice(12);
 
 export function TechStack() {
   const [selectedCategory, setSelectedCategory] = useState<TechCategory>('All');
+  const [isVisible, setIsVisible] = useState(true);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsVisible(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.01 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const filteredItems = useMemo(() => {
     if (selectedCategory === 'All') return TECH_STACK;
@@ -30,7 +45,7 @@ export function TechStack() {
   }, []);
 
   return (
-    <section id="stack" className="relative py-20 sm:py-24 scroll-mt-24">
+    <section ref={sectionRef} id="stack" className="relative py-20 sm:py-24 scroll-mt-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <motion.div
@@ -68,7 +83,10 @@ export function TechStack() {
           />
 
           {/* Row 1 */}
-          <div className="flex w-max animate-marquee-left gap-4 mb-4">
+          <div
+            style={{ animationPlayState: isVisible ? 'running' : 'paused' }}
+            className="flex w-max animate-marquee-left gap-4 mb-4 will-change-transform"
+          >
             {[...ROW_ONE_LOGOS, ...ROW_ONE_LOGOS].map((item, idx) => (
               <div
                 key={`r1-${item.name}-${idx}`}
@@ -85,7 +103,10 @@ export function TechStack() {
           </div>
 
           {/* Row 2 */}
-          <div className="flex w-max animate-marquee-right gap-4">
+          <div
+            style={{ animationPlayState: isVisible ? 'running' : 'paused' }}
+            className="flex w-max animate-marquee-right gap-4 will-change-transform"
+          >
             {[...ROW_TWO_LOGOS, ...ROW_TWO_LOGOS].map((item, idx) => (
               <div
                 key={`r2-${item.name}-${idx}`}
@@ -138,31 +159,30 @@ export function TechStack() {
           })}
         </div>
 
-        {/* Filtered Chip Grid */}
-        <motion.div layout className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          <AnimatePresence mode="popLayout">
-            {filteredItems.map((item) => (
-              <motion.div
-                key={item.name}
-                layout
-                initial={{ opacity: 0, scale: 0.92 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.92 }}
-                transition={{ duration: 0.22 }}
-                className="group flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] px-3.5 py-3 hover:border-[var(--accent-border)] hover:-translate-y-0.5 transition-all"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-stage)] border border-[var(--border)] group-hover:border-[var(--accent-border)] transition-colors">
-                  <BrandIcon iconKey={item.iconKey} size={18} />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
-                    {item.name}
-                  </p>
-                  <p className="truncate text-[10px] text-[var(--text-muted)]">{item.category}</p>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
+        {/* Filtered Chip Grid (lightweight keyed fade without 40-node layout thrashing) */}
+        <motion.div
+          key={selectedCategory}
+          initial={{ opacity: 0.65, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"
+        >
+          {filteredItems.map((item) => (
+            <div
+              key={item.name}
+              className="group flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] px-3.5 py-3 hover:border-[var(--accent-border)] hover:-translate-y-0.5 transition-[border-color,transform] duration-150"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-stage)] border border-[var(--border)] group-hover:border-[var(--accent-border)] transition-colors">
+                <BrandIcon iconKey={item.iconKey} size={18} />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
+                  {item.name}
+                </p>
+                <p className="truncate text-[10px] text-[var(--text-muted)]">{item.category}</p>
+              </div>
+            </div>
+          ))}
         </motion.div>
       </div>
     </section>

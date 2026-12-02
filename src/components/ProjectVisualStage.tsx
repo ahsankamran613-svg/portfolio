@@ -181,13 +181,14 @@ function SkyCastDiagram() {
         transition={{ duration: 1.5, ease: 'easeOut' }}
       />
 
-      {/* Live pulse dot on champion curve */}
+      {/* Live pulse dot on champion curve (GPU scale instead of SVG r attribute repaint) */}
       <motion.circle
         cx="312"
         cy="82"
         r="6"
         fill="var(--accent)"
-        animate={{ r: [5, 8.5, 5], opacity: [1, 0.55, 1] }}
+        style={{ originX: '312px', originY: '82px' }}
+        animate={{ scale: [0.85, 1.4, 0.85], opacity: [1, 0.55, 1] }}
         transition={{ duration: 1.8, repeat: Infinity }}
       />
 

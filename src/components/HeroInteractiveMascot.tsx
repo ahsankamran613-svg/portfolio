@@ -61,6 +61,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
   const quipIndexRef = useRef(0);
   const particleIdRef = useRef(0);
   const isVisibleRef = useRef(true);
+  const stageCenterRef = useRef({ cx: 0, cy: 0 });
   const wasDraggingRef = useRef(false);
 
   // Petting stroke detector (counts directional reversals over KODA's head)
@@ -69,6 +70,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
   const petFlipsRef = useRef<number>(0);
   const petResetTimerRef = useRef<number | null>(null);
 
+  const [isInView, setIsInView] = useState(true);
   const [mood, setMood] = useState<KodaMood>('idle');
   const [isBlinking, setIsBlinking] = useState(false);
   const [isNear, setIsNear] = useState(false);
@@ -116,32 +118,66 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
     }, 15000);
   }, []);
 
-  // Viewport culling: pause heavy tracking when Hero scrolls out of view
+  // Viewport culling + cached stage center (zero getBoundingClientRect calls on pointermove)
   useEffect(() => {
     const el = stageRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        isVisibleRef.current = Boolean(entries[0]?.isIntersecting);
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    if (!el) return;
+
+    const updateCenter = () => {
+      const rect = el.getBoundingClientRect();
+      stageCenterRef.current = {
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+      };
+    };
+
+    updateCenter();
+
+    let scrollRaf: number | null = null;
+    const handleViewportChange = () => {
+      if (scrollRaf === null) {
+        scrollRaf = window.requestAnimationFrame(() => {
+          scrollRaf = null;
+          if (isVisibleRef.current) updateCenter();
+        });
+      }
+    };
+
+    window.addEventListener('resize', handleViewportChange, { passive: true });
+    window.addEventListener('scroll', handleViewportChange, { passive: true });
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visibleNow = Boolean(entries[0]?.isIntersecting);
+          isVisibleRef.current = visibleNow;
+          setIsInView(visibleNow);
+          if (visibleNow) updateCenter();
+        },
+        { threshold: 0.05 },
+      );
+      observer.observe(el);
+    }
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', handleViewportChange);
+      window.removeEventListener('scroll', handleViewportChange);
+      if (scrollRaf !== null) window.cancelAnimationFrame(scrollRaf);
+    };
   }, []);
 
-  // Global cursor look-at + proximity excitement
+  // Global cursor look-at + proximity excitement (uses cached bounds -> zero layout reflow)
   useEffect(() => {
     if (prefersReducedMotion) return;
     resetSleepTimer();
 
     const handlePointerMove = (e: PointerEvent) => {
       if (!isVisibleRef.current) return;
-      const rect = stageRef.current?.getBoundingClientRect();
-      if (!rect) return;
+      const { cx, cy } = stageCenterRef.current;
+      if (cx === 0 && cy === 0) return;
 
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
       const dx = e.clientX - cx;
       const dy = e.clientY - cy;
 
@@ -342,6 +378,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
   const isDragging = mood === 'drag';
   const isDizzy = mood === 'dizzy';
   const isPurr = mood === 'purr';
+  const shouldAnimate = !prefersReducedMotion && isInView;
 
   const primaryGlow = isSupernova
     ? '#c084fc'
@@ -352,7 +389,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
   return (
     <div ref={stageRef} className="relative w-full" style={{ perspective: 1100 }}>
       <motion.div
-        style={prefersReducedMotion ? undefined : { rotateX: cardRotateX, rotateY: cardRotateY }}
+        style={!shouldAnimate ? undefined : { rotateX: cardRotateX, rotateY: cardRotateY }}
         className="relative overflow-hidden rounded-3xl border border-[var(--koda-gold-border)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-[var(--shadow-card)] transition-colors duration-300"
       >
         {/* Contrasting Solar Amber-Gold & Royal Violet Ambient Glow */}
@@ -410,13 +447,13 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
             }}
           />
 
-          {/* Floating Parallax Orbital Badges */}
+          {/* Floating Parallax Orbital Badges (opaque surface — zero backdrop-blur GPU overhead) */}
           {ORBIT_BADGES.map((badge) => (
             <motion.span
               key={badge.label}
               aria-hidden="true"
               style={
-                prefersReducedMotion
+                !shouldAnimate
                   ? { left: badge.x, top: badge.y }
                   : {
                       left: badge.x,
@@ -426,11 +463,11 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                     }
               }
               animate={
-                prefersReducedMotion
+                !shouldAnimate
                   ? undefined
                   : {
                       translateY: [0, -7, 0],
-                      opacity: isSupernova ? [0.85, 1, 0.85] : [0.48, 0.88, 0.48],
+                      opacity: isSupernova ? [0.85, 1, 0.85] : [0.55, 0.9, 0.55],
                     }
               }
               transition={{
@@ -439,7 +476,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                 repeat: Infinity,
                 ease: 'easeInOut',
               }}
-              className="pointer-events-none absolute rounded-full border border-[var(--koda-gold-border)] bg-[var(--bg-surface)]/85 px-2.5 py-0.5 font-mono-label text-[10px] font-medium text-[var(--text-secondary)] backdrop-blur-sm shadow-sm"
+              className="pointer-events-none absolute rounded-full border border-[var(--koda-gold-border)] bg-[var(--bg-surface)]/95 px-2.5 py-0.5 font-mono-label text-[10px] font-medium text-[var(--text-secondary)] shadow-sm"
             >
               {badge.label}
             </motion.span>
@@ -454,10 +491,10 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -6, scale: 0.94 }}
                 transition={{ duration: 0.2 }}
-                className={`rounded-full border px-3.5 py-1 text-xs font-medium shadow-sm backdrop-blur-md text-center ${
+                className={`rounded-full border px-3.5 py-1 text-xs font-medium shadow-sm text-center ${
                   isSupernova || isThinking
                     ? 'border-[var(--koda-violet-border)] bg-[var(--koda-violet-soft)] text-[var(--text-primary)]'
-                    : 'border-[var(--koda-gold-border)] bg-[var(--bg-surface)]/95 text-[var(--text-primary)]'
+                    : 'border-[var(--koda-gold-border)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
                 }`}
               >
                 {speech}
@@ -569,16 +606,20 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                     setMood('idle');
                   }
                 }}
-                animate={{
-                  y: isSleepy
-                    ? [0, 3, 0]
-                    : hopTrigger > 0
-                      ? [0, -24, 5, 0]
-                      : [0, -7, 0],
-                  scaleX: isDragging ? 0.94 : hopTrigger > 0 ? [1, 0.88, 1.13, 1] : 1,
-                  scaleY: isDragging ? 1.08 : hopTrigger > 0 ? [1, 1.14, 0.87, 1] : 1,
-                  rotate: spinAngle,
-                }}
+                animate={
+                  !shouldAnimate
+                    ? undefined
+                    : {
+                        y: isSleepy
+                          ? [0, 3, 0]
+                          : hopTrigger > 0
+                            ? [0, -24, 5, 0]
+                            : [0, -7, 0],
+                        scaleX: isDragging ? 0.94 : hopTrigger > 0 ? [1, 0.88, 1.13, 1] : 1,
+                        scaleY: isDragging ? 1.08 : hopTrigger > 0 ? [1, 1.14, 0.87, 1] : 1,
+                        rotate: spinAngle,
+                      }
+                }
                 transition={
                   hopTrigger > 0
                     ? {
@@ -596,8 +637,8 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
               >
                 <motion.svg
                   viewBox="0 0 260 225"
-                  className="h-44 w-52 sm:h-48 sm:w-56 drop-shadow-[0_20px_32px_rgba(245,158,11,0.28)]"
-                  style={prefersReducedMotion ? undefined : { rotate: headRotate }}
+                  className="h-44 w-52 sm:h-48 sm:w-56 will-change-transform"
+                  style={!shouldAnimate ? undefined : { rotate: headRotate }}
                   role="img"
                   aria-hidden="true"
                 >
@@ -631,28 +672,30 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                       <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
                     </radialGradient>
 
-                    {/* Eye Luminescence Filter */}
-                    <filter id="koda-glow" x="-50%" y="-50%" width="200%" height="200%">
-                      <feGaussianBlur stdDeviation="3.2" result="blur" />
-                      <feMerge>
-                        <feMergeNode in="blur" />
-                        <feMergeNode in="SourceGraphic" />
-                      </feMerge>
-                    </filter>
+                    {/* Soft Pre-Baked Ambient Aura behind Shell (replaces costly CSS drop-shadow + feGaussianBlur) */}
+                    <radialGradient id="koda-aura" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor={isSupernova ? '#c084fc' : '#f59e0b'} stopOpacity="0.34" />
+                      <stop offset="65%" stopColor="#f59e0b" stopOpacity="0.08" />
+                      <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+                    </radialGradient>
                   </defs>
 
-                  {/* Dynamic Levitation Ground Shadow */}
+                  {/* Zero-cost radial glow behind KODA */}
+                  <circle cx="130" cy="112" r="92" fill="url(#koda-aura)" />
+
+                  {/* Dynamic Levitation Ground Shadow (GPU scaleX instead of CPU SVG rx attribute) */}
                   <motion.ellipse
                     cx="130"
                     cy="208"
                     rx="56"
                     ry="9"
                     fill="url(#koda-thruster)"
+                    style={{ originX: '130px', originY: '208px' }}
                     animate={
-                      prefersReducedMotion
+                      !shouldAnimate
                         ? undefined
                         : {
-                            rx: isSleepy ? [56, 60, 56] : [56, 44, 56],
+                            scaleX: isSleepy ? [1, 1.07, 1] : [1, 0.8, 1],
                             opacity: [0.5, 0.85, 0.5],
                           }
                     }
@@ -663,7 +706,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                   <motion.g
                     style={{ originX: '130px', originY: '115px' }}
                     animate={
-                      prefersReducedMotion
+                      !shouldAnimate
                         ? undefined
                         : { rotate: isSupernova ? 360 : [0, 8, 0, -8, 0] }
                     }
@@ -691,7 +734,6 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                       cy="90"
                       r="4.2"
                       fill={isSupernova ? '#e879f9' : '#fde047'}
-                      filter="url(#koda-glow)"
                     />
                     <circle
                       cx="32"
@@ -705,7 +747,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                   {/* Hovering Plasma Crown Halo (Distinct from stick antenna) */}
                   <motion.g
                     animate={
-                      prefersReducedMotion
+                      !shouldAnimate
                         ? undefined
                         : { y: [0, -4, 0], opacity: isSleepy ? 0.35 : [0.82, 1, 0.82] }
                     }
@@ -718,15 +760,13 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                       ry="7"
                       fill="none"
                       stroke={isSupernova ? '#c084fc' : '#fde047'}
-                      strokeWidth="3"
-                      filter="url(#koda-glow)"
+                      strokeWidth="3.2"
                     />
                     <circle
                       cx="130"
                       cy="26"
                       r="4.5"
                       fill={isSupernova ? '#e879f9' : '#fef08a'}
-                      filter="url(#koda-glow)"
                     />
                   </motion.g>
 
@@ -734,7 +774,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                   <motion.path
                     d="M 106 172 L 154 172 L 144 188 L 116 188 Z"
                     fill="url(#koda-thruster)"
-                    animate={prefersReducedMotion ? undefined : { opacity: [0.45, 0.9, 0.45] }}
+                    animate={!shouldAnimate ? undefined : { opacity: [0.45, 0.9, 0.45] }}
                     transition={{ duration: isSupernova ? 0.4 : 1.8, repeat: Infinity }}
                   />
 
@@ -829,7 +869,6 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                         stroke="#fde047"
                         strokeWidth="3.5"
                         strokeLinecap="round"
-                        filter="url(#koda-glow)"
                       >
                         <circle cx="103" cy="105" r="10" strokeDasharray="16 6" />
                         <circle cx="103" cy="105" r="4" />
@@ -838,7 +877,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                       </g>
                     ) : isDragging ? (
                       /* Wide Surprised O_O Eyes while dragged */
-                      <g filter="url(#koda-glow)">
+                      <g>
                         <circle cx="103" cy="104" r="13" fill="#fef08a" />
                         <circle cx="103" cy="104" r="5" fill="#1b1426" />
                         <circle cx="107" cy="100" r="2.6" fill="#ffffff" />
@@ -853,23 +892,19 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                         stroke={isPurr ? '#fde047' : '#fef08a'}
                         strokeWidth="5.2"
                         strokeLinecap="round"
-                        filter="url(#koda-glow)"
                       >
                         <path d="M 90 108 Q 103 91 116 108" />
                         <path d="M 144 108 Q 157 91 170 108" />
                       </g>
                     ) : mood === 'spark' || isSupernova ? (
                       /* 4-Point Prismatic Star Eyes */
-                      <g
-                        fill={isSupernova ? '#e879f9' : '#fde047'}
-                        filter="url(#koda-glow)"
-                      >
+                      <g fill={isSupernova ? '#e879f9' : '#fde047'}>
                         <path d="M 103 88 L 107.5 100.5 L 120 105 L 107.5 109.5 L 103 122 L 98.5 109.5 L 86 105 L 98.5 100.5 Z" />
                         <path d="M 157 88 L 161.5 100.5 L 174 105 L 161.5 109.5 L 157 122 L 152.5 109.5 L 140 105 L 152.5 100.5 Z" />
                       </g>
                     ) : isThinking ? (
                       /* Curious Asymmetric Violet/Gold Computing Eyes */
-                      <g filter="url(#koda-glow)">
+                      <g>
                         <rect x="92" y="97" width="22" height="16" rx="8" fill="#c084fc" />
                         <circle cx="107" cy="102" r="3.2" fill="#ffffff" />
                         <rect x="146" y="92" width="22" height="25" rx="10" fill="#fde047" />
@@ -881,14 +916,13 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                         stroke="#fef08a"
                         strokeWidth="4.5"
                         strokeLinecap="round"
-                        filter="url(#koda-glow)"
                       >
                         <line x1="91" y1="105" x2="115" y2="105" />
                         <line x1="145" y1="105" x2="169" y2="105" />
                       </g>
                     ) : (
                       /* Living Warm Ivory-Gold Eyes with Proximity Dilation */
-                      <g filter="url(#koda-glow)">
+                      <g>
                         <rect
                           x="92"
                           y={isNear || mood === 'hover' ? '90' : '93'}
@@ -963,12 +997,12 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                   {/* Left Articulated Floating Golden Hand/Mitten */}
                   <motion.g
                     style={
-                      prefersReducedMotion
+                      !shouldAnimate
                         ? undefined
                         : { x: handOffsetX, y: handOffsetY, originX: '34px', originY: '148px' }
                     }
                     animate={
-                      prefersReducedMotion
+                      !shouldAnimate
                         ? undefined
                         : mood === 'happy' || isSupernova
                           ? { y: [-18, -28, -16], rotate: [-14, -34, -10, -28, 0] }
@@ -1000,12 +1034,12 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                   {/* Right Articulated Floating Golden Hand/Mitten */}
                   <motion.g
                     style={
-                      prefersReducedMotion
+                      !shouldAnimate
                         ? undefined
                         : { x: handOffsetX, y: handOffsetY, originX: '226px', originY: '148px' }
                     }
                     animate={
-                      prefersReducedMotion
+                      !shouldAnimate
                         ? undefined
                         : isThinking
                           ? { x: -46, y: 10, rotate: 18 }

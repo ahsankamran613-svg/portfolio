@@ -18,7 +18,11 @@ export function Hero() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full bg-[var(--accent-soft)] blur-[120px] opacity-75"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[460px] w-[820px] opacity-80"
+        style={{
+          background:
+            'radial-gradient(ellipse 52% 48% at 50% 42%, var(--accent-soft), transparent 72%)',
+        }}
       />
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">

@@ -127,6 +127,7 @@ export function ProjectPreview({ project, onExpand, expanded = false }: ProjectP
               : 'h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]'
           }
           loading="lazy"
+          decoding="async"
         />
       );
     }
