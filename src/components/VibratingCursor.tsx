@@ -59,23 +59,21 @@ export function VibratingCursor() {
   useEffect(() => {
     if (!enabled) return;
 
-    // Smooth dual-layer animation loop: instant pinpoint red dot + elastic trailing hover round
+    // Snappy dual-layer loop: core dot updates synchronously on pointermove (0ms lag);
+    // trailing hover round catches up quickly with crisp 0.48 lerp
     const animateLoop = () => {
       const tx = targetRef.current.x;
       const ty = targetRef.current.y;
 
-      ringPosRef.current.x += (tx - ringPosRef.current.x) * 0.24;
-      ringPosRef.current.y += (ty - ringPosRef.current.y) * 0.24;
+      ringPosRef.current.x += (tx - ringPosRef.current.x) * 0.48;
+      ringPosRef.current.y += (ty - ringPosRef.current.y) * 0.48;
 
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-      }
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringPosRef.current.x}px, ${ringPosRef.current.y}px, 0)`;
       }
 
       const dist = Math.hypot(tx - ringPosRef.current.x, ty - ringPosRef.current.y);
-      if (dist > 0.25) {
+      if (dist > 0.2) {
         rafRef.current = window.requestAnimationFrame(animateLoop);
       } else {
         ringPosRef.current.x = tx;
@@ -98,9 +96,18 @@ export function VibratingCursor() {
       const firstShow = !visibleRef.current;
       targetRef.current.x = e.clientX;
       targetRef.current.y = e.clientY;
+
+      // Instant 0ms hardware-speed update for the core red dot
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      }
+
       if (firstShow) {
         ringPosRef.current.x = e.clientX;
         ringPosRef.current.y = e.clientY;
+        if (ringRef.current) {
+          ringRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+        }
         visibleRef.current = true;
         setVisible(true);
       }
@@ -217,22 +224,22 @@ export function VibratingCursor() {
           }`}
         />
 
-        {/* Sonar Wave 2 (staggered) */}
+        {/* Sonar Wave 2 (staggered with negative delay so it is always centered & active) */}
         <span
           style={{
             borderColor: RED_BRIGHT,
-            animationDelay: isInteractive ? '0.28s' : '0.5s',
+            animationDelay: isInteractive ? '-0.28s' : '-0.5s',
           }}
           className={`${ringClass} absolute left-0 top-0 rounded-full border ${
             isInteractive ? 'h-10 w-10 border-[1.5px]' : 'h-6 w-6'
           }`}
         />
 
-        {/* Sonar Wave 3 (staggered) */}
+        {/* Sonar Wave 3 (staggered with negative delay so it is always centered & active) */}
         <span
           style={{
             borderColor: 'rgba(255, 30, 66, 0.72)',
-            animationDelay: isInteractive ? '0.56s' : '1s',
+            animationDelay: isInteractive ? '-0.56s' : '-1s',
           }}
           className={`${ringClass} absolute left-0 top-0 rounded-full border ${
             isInteractive ? 'h-10 w-10' : 'h-6 w-6'
