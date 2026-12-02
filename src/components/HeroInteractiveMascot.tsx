@@ -35,26 +35,61 @@ interface HeroInteractiveMascotProps {
   ctaCue?: HeroCtaCue;
 }
 
+// Interleaved round-robin across all 5 projects (4 top highlights per project = 20 distinct live actions)
 const PROJECT_ACTION_QUIPS = [
-  'Rentillect: answering Roman Urdu tenancy law queries at 91% accuracy ⚖️',
-  'DataGenie: running self-fixing read-only SQL across 212 passing tests 📊',
-  'SkyCast: competing 5 ML & LSTM models for live Lahore AQI forecasts 🌤️',
-  'Measured RAG: finding exact policy citations in 4.2s with zero guessing 📚',
-  'KubeHeal: diagnosing crashing K8s pods & opening safe GitHub PRs 🛡️',
+  // Round 1 — Headline achievements
+  'Rentillect: lifted Roman Urdu legal search from 42% → 91% accuracy ⚖️',
+  'DataGenie: turning plain English into verified SQL & Plotly charts 📊',
+  'SkyCast: competing 5 models (PyTorch LSTM to SARIMAX) for Lahore AQI 🌤️',
+  'Measured RAG: 100% source hit rate across 50 automated benchmark Qs 🎯',
+  'KubeHeal: watching 8 Kubernetes workload types for live pod crashes ☸️',
+
+  // Round 2 — Safety, guardrails & reliability
+  'Rentillect: 100% contract safety audit with 0 private data leaks 🔒',
+  'DataGenie: blocking unsafe writes with a read-only SQL firewall 🛡️',
+  'SkyCast: explaining every forecast shift live with SHAP & LIME 🔍',
+  'Measured RAG: hybrid search beat reranking (98.2%) & ran ~2× faster ⚡',
+  'KubeHeal: 3-layer safety lock — read-only RBAC, zero live edits 🔐',
+
+  // Round 3 — Smart AI & automation depth
+  'Rentillect: verifying Pakistani CNIC IDs with OpenCV + Gemini Vision 🪪',
+  'DataGenie: self-fixing broken SQL up to 3× with Groq auto-failover 🔁',
+  'SkyCast: 4 LangGraph helpers writing smog & heatwave health alerts 🩺',
+  'Measured RAG: 100% honest refusal — never invents missing policy facts 📚',
+  'KubeHeal: diagnosing OOMKilled pods via strictly read-only MCP tools 🩺',
+
+  // Round 4 — Scale, speed & production engineering
+  'Rentillect: serving 9 rental & legal modules across 6 regions in <1s ⚡',
+  'DataGenie: spotting hidden anomalies with IsolationForest (212 tests!) 🧪',
+  'SkyCast: catching model drift & auto-retraining via GitHub Actions 🔄',
+  'Measured RAG: cutting latency from 7.6s → 4.2s with 100% faithfulness 🚀',
+  'KubeHeal: opening clean GitHub PRs with memory-capped YAML diffs 🔀',
 ];
 
 const THINK_ACTIONS = [
   'SkyCast: running SHAP & LIME to explain Lahore AQI shifts...',
   'Measured RAG: grading 50 benchmark questions with Ragas...',
-  'DataGenie: checking SQL queries & scanning for data anomalies...',
-  'KubeHeal: verifying 3-layer RBAC locks across 8 K8s workloads...',
+  'DataGenie: auditing SQL queries & IsolationForest anomalies...',
+  'KubeHeal: checking 3-layer RBAC locks across 8 K8s workloads...',
   'Rentillect: verifying CNIC & matching 6 regional tenancy laws...',
+  'SkyCast: comparing PyTorch LSTM vs SARIMAX vs RandomForest...',
+  'Measured RAG: benchmarking BM25 vs Dense vs Hybrid RRF speed...',
+  'DataGenie: testing Python AST chart sandbox against unsafe code...',
+  'KubeHeal: simulating OOMKilled crash & drafting GitHub PR diff...',
+  'Rentillect: running zero-PII adversarial audit across 12 contracts...',
 ];
 
 const WAVE_GREETINGS = [
-  'Hi! I’m KODA — ask me about Rentillect, DataGenie, SkyCast, EvalRag & KubeHeal 👋',
-  'Hey there! Click me to see what Ahsan’s 5 AI systems are doing right now ✨',
-  'Welcome! KubeHeal is guarding K8s & SkyCast is watching Lahore weather 👋',
+  'Hi! I’m KODA — click me to tour 20 live highlights across Ahsan’s 5 projects 👋',
+  'Rentillect’s bilingual AI is answering in <1s & KubeHeal is guarding K8s ✨',
+  'SkyCast is tracking 8 live Lahore metrics & DataGenie passed 212 tests 👋',
+  'Measured RAG hit 100% faithfulness — click me for more live project stats ⚡',
+];
+
+const SUPERNOVA_FLEXES = [
+  'ALL 5 SYSTEMS LIVE ⚡ 91% Urdu AI · 212 Tests · 98.2% RAG · 0 K8s Edits!',
+  'SUPERNOVA ⚡ <1s GPU Search · 5 ML Models · 4.2s Hybrid RAG · 3 Safety Locks!',
+  'MAX POWER ⚡ 100% Contract Audit · 3× Self-Fixing SQL · Auto-Retrain CI!',
 ];
 
 const ORBIT_BADGES = [
@@ -74,6 +109,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
   const quipIndexRef = useRef(0);
   const thinkIndexRef = useRef(0);
   const waveIndexRef = useRef(0);
+  const supernovaIndexRef = useRef(0);
   const particleIdRef = useRef(0);
   const isVisibleRef = useRef(true);
   const stageCenterRef = useRef({ cx: 0, cy: 0 });
@@ -312,12 +348,10 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
     setSpinAngle((a) => a + 360);
     setHopTrigger((h) => h + 1);
     setInteractions((n) => n + 1);
+    const flex = SUPERNOVA_FLEXES[supernovaIndexRef.current % SUPERNOVA_FLEXES.length];
+    supernovaIndexRef.current += 1;
     spawnParticles(10, ['⚡', '✦', '★', '◆', '1', '0'], ['#fde047', '#c084fc', '#fb923c', '#f59e0b']);
-    triggerTemporaryMood(
-      'supernova',
-      'ALL 5 SYSTEMS LIVE ⚡ 91% Urdu AI · 212 SQL Tests · 98.2% RAG · 0 K8s Edits!',
-      3000,
-    );
+    triggerTemporaryMood('supernova', flex, 3000);
   }, [spawnParticles, triggerTemporaryMood]);
 
   const handleMascotClick = () => {
@@ -334,12 +368,10 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
     if (clickTimestampsRef.current.length >= 3) {
       clickTimestampsRef.current = [];
       setSpinAngle((a) => a + 360);
+      const flex = SUPERNOVA_FLEXES[supernovaIndexRef.current % SUPERNOVA_FLEXES.length];
+      supernovaIndexRef.current += 1;
       spawnParticles(10, ['⚡', '✦', '★', '◆', '1', '0'], ['#fde047', '#c084fc', '#fb923c']);
-      triggerTemporaryMood(
-        'supernova',
-        'SUPERNOVA ⚡ Rentillect, DataGenie, SkyCast, EvalRag & KubeHeal at 100%!',
-        3000,
-      );
+      triggerTemporaryMood('supernova', flex, 3000);
       return;
     }
 
