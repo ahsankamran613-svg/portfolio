@@ -7,7 +7,7 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import { Brain, Hand, Sparkles, Zap } from 'lucide-react';
+import { Brain, Hand, Moon, Music, Radar, Sparkles, Sun, Zap } from 'lucide-react';
 
 export type HeroCtaCue = 'projects' | 'resume' | null;
 
@@ -15,6 +15,10 @@ type KodaMood =
   | 'idle'
   | 'hover'
   | 'happy'
+  | 'wave'
+  | 'wakeup'
+  | 'dance'
+  | 'scan'
   | 'purr'
   | 'spark'
   | 'think'
@@ -80,10 +84,30 @@ const THINK_ACTIONS = [
 ];
 
 const WAVE_GREETINGS = [
-  'Hi! I’m KODA — click me to tour 20 live highlights across Ahsan’s 5 projects 👋',
-  'Rentillect’s bilingual AI is answering in <1s & KubeHeal is guarding K8s ✨',
-  'SkyCast is tracking 8 live Lahore metrics & DataGenie passed 212 tests 👋',
-  'Measured RAG hit 100% faithfulness — click me for more live project stats ⚡',
+  'Hey there! I’m KODA — click me to tour Ahsan’s 5 live projects 👋',
+  'Hi! Rentillect’s bilingual AI is live & KubeHeal is guarding K8s 👋',
+  'Welcome! SkyCast is tracking Lahore AQI & DataGenie passed 212 tests 👋',
+  'Hey! Measured RAG hit 98.2% hybrid accuracy — try Scan or Dance ✨',
+];
+
+const WAKEUP_LINES = [
+  'Wide awake! Crimson core online & ready to build ☀️',
+  'Stretching my servos... all 5 projects checked and green! ✨',
+  'Good morning! Gyroscopes calibrated — what should we explore? ⚡',
+];
+
+const DANCE_QUIPS = [
+  'Zero bugs, 212 tests passing — time for a victory groove 🎵',
+  '98.2% RAG accuracy calls for a little celebration dance 🎶',
+  'Shipping clean code in crimson style — vibe check passed 💃',
+];
+
+const SCAN_REPORTS = [
+  'Scan complete ✓ Rentillect: 91% Roman Urdu · 0 data leaks',
+  'Scan complete ✓ DataGenie: 212 tests · read-only SQL locked',
+  'Scan complete ✓ SkyCast: 5 models live · SHAP/LIME active',
+  'Scan complete ✓ Measured RAG: 98.2% hybrid · 4.2s latency',
+  'Scan complete ✓ KubeHeal: 3-layer RBAC lock · 8 workloads OK',
 ];
 
 const SUPERNOVA_FLEXES = [
@@ -109,11 +133,15 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
   const quipIndexRef = useRef(0);
   const thinkIndexRef = useRef(0);
   const waveIndexRef = useRef(0);
+  const wakeupIndexRef = useRef(0);
+  const danceIndexRef = useRef(0);
+  const scanIndexRef = useRef(0);
   const supernovaIndexRef = useRef(0);
   const particleIdRef = useRef(0);
   const isVisibleRef = useRef(true);
   const stageCenterRef = useRef({ cx: 0, cy: 0 });
   const wasDraggingRef = useRef(false);
+  const manualNapRef = useRef(false);
 
   // Petting stroke detector (counts directional reversals over KODA's head)
   const petLastXRef = useRef<number | null>(null);
@@ -161,7 +189,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
       if (!isVisibleRef.current) return;
       setMood((curr) => {
         if (curr === 'idle') {
-          setSpeech('Low-power nap... hover or boop to wake 💤');
+          setSpeech('Low-power nap... click me or hit Wake Up 💤');
           return 'sleepy';
         }
         return curr;
@@ -241,14 +269,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
       const nearNow = dist < 210;
       setIsNear((prev) => (prev === nearNow ? prev : nearNow));
 
-      if (nearNow) {
-        setMood((curr) => {
-          if (curr === 'sleepy') {
-            setSpeech('Whoa—I’m awake! Ready to build ⚡');
-            return 'idle';
-          }
-          return curr;
-        });
+      if (nearNow && !manualNapRef.current) {
         resetSleepTimer();
       }
     };
@@ -313,7 +334,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
   }, []);
 
   const spawnParticles = useCallback((count: number, chars: string[], palette?: string[]) => {
-    const colors = palette ?? ['#fbbf24', '#f59e0b', '#c084fc', '#fde68a'];
+    const colors = palette ?? ['#b93636', '#e86868', '#fca5a5', '#c084fc'];
     const batch: Particle[] = Array.from({ length: count }).map((_, i) => {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
       const dist = 58 + Math.random() * 48;
@@ -333,6 +354,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
 
   const triggerTemporaryMood = useCallback(
     (nextMood: KodaMood, message: string, durationMs: number) => {
+      manualNapRef.current = false;
       if (moodTimeoutRef.current) window.clearTimeout(moodTimeoutRef.current);
       setMood(nextMood);
       setSpeech(message);
@@ -350,13 +372,18 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
     setInteractions((n) => n + 1);
     const flex = SUPERNOVA_FLEXES[supernovaIndexRef.current % SUPERNOVA_FLEXES.length];
     supernovaIndexRef.current += 1;
-    spawnParticles(10, ['⚡', '✦', '★', '◆', '1', '0'], ['#fde047', '#c084fc', '#fb923c', '#f59e0b']);
+    spawnParticles(10, ['⚡', '✦', '★', '◆', '1', '0'], ['#f87171', '#b93636', '#c084fc', '#fecaca']);
     triggerTemporaryMood('supernova', flex, 3000);
   }, [spawnParticles, triggerTemporaryMood]);
 
   const handleMascotClick = () => {
     if (wasDraggingRef.current) {
       wasDraggingRef.current = false;
+      return;
+    }
+
+    if (mood === 'sleepy') {
+      handleWakeOrNap();
       return;
     }
 
@@ -370,26 +397,26 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
       setSpinAngle((a) => a + 360);
       const flex = SUPERNOVA_FLEXES[supernovaIndexRef.current % SUPERNOVA_FLEXES.length];
       supernovaIndexRef.current += 1;
-      spawnParticles(10, ['⚡', '✦', '★', '◆', '1', '0'], ['#fde047', '#c084fc', '#fb923c']);
+      spawnParticles(10, ['⚡', '✦', '★', '◆', '1', '0'], ['#f87171', '#b93636', '#c084fc']);
       triggerTemporaryMood('supernova', flex, 3000);
       return;
     }
 
     if (clickTimestampsRef.current.length === 2) {
-      spawnParticles(6, ['✦', '★', '⚡'], ['#fde047', '#f59e0b', '#c084fc']);
+      spawnParticles(6, ['✦', '★', '⚡'], ['#f87171', '#b93636', '#c084fc']);
       triggerTemporaryMood('spark', 'KubeHeal & SkyCast warming up... one more click!', 1800);
       return;
     }
 
     const quip = PROJECT_ACTION_QUIPS[quipIndexRef.current % PROJECT_ACTION_QUIPS.length];
     quipIndexRef.current += 1;
-    spawnParticles(6, ['✦', '★', '•'], ['#fbbf24', '#fde68a', '#fb923c']);
+    spawnParticles(6, ['✦', '★', '•'], ['#b93636', '#f87171', '#fecaca']);
     triggerTemporaryMood('happy', quip, 2600);
   };
 
   // Head-petting detector on pointer sweep across KODA
   const handleHeadPet = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (mood === 'drag' || mood === 'supernova') return;
+    if (mood === 'drag' || mood === 'supernova' || mood === 'sleepy') return;
     if (petLastXRef.current !== null) {
       const delta = e.clientX - petLastXRef.current;
       if (Math.abs(delta) > 7) {
@@ -399,8 +426,8 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
           if (petFlipsRef.current >= 4) {
             petFlipsRef.current = 0;
             setInteractions((n) => n + 1);
-            spawnParticles(7, ['✦', '★', '✨'], ['#fde047', '#fbbf24', '#c084fc']);
-            triggerTemporaryMood('purr', 'Solar purr ✨ 0 data leaks on Rentillect & 100% honest RAG!', 2500);
+            spawnParticles(7, ['✦', '★', '✨'], ['#f87171', '#b93636', '#fecaca']);
+            triggerTemporaryMood('purr', 'Crimson purr ✨ 0 data leaks on Rentillect & 100% honest RAG!', 2500);
           }
         }
         petDirRef.current = dir;
@@ -416,18 +443,50 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
 
   const handleWave = () => {
     setInteractions((n) => n + 1);
-    setHopTrigger((h) => h + 1);
     const greeting = WAVE_GREETINGS[waveIndexRef.current % WAVE_GREETINGS.length];
     waveIndexRef.current += 1;
-    spawnParticles(6, ['👋', '✦', '★'], ['#fbbf24', '#fde047', '#fb923c']);
-    triggerTemporaryMood('happy', greeting, 2700);
+    spawnParticles(6, ['👋', '✦', '★'], ['#b93636', '#f87171', '#fecaca']);
+    triggerTemporaryMood('wave', greeting, 2700);
+  };
+
+  const handleWakeOrNap = () => {
+    setInteractions((n) => n + 1);
+    if (mood === 'sleepy') {
+      setHopTrigger((h) => h + 1);
+      const line = WAKEUP_LINES[wakeupIndexRef.current % WAKEUP_LINES.length];
+      wakeupIndexRef.current += 1;
+      spawnParticles(8, ['☀️', '✦', '⚡', '★'], ['#f87171', '#b93636', '#fecaca', '#fde047']);
+      triggerTemporaryMood('wakeup', line, 2400);
+    } else {
+      manualNapRef.current = true;
+      if (moodTimeoutRef.current) window.clearTimeout(moodTimeoutRef.current);
+      if (idleTimeoutRef.current) window.clearTimeout(idleTimeoutRef.current);
+      setMood('sleepy');
+      setSpeech('Power-saving nap... hit Wake Up whenever you need me 💤');
+    }
+  };
+
+  const handleDance = () => {
+    setInteractions((n) => n + 1);
+    const quip = DANCE_QUIPS[danceIndexRef.current % DANCE_QUIPS.length];
+    danceIndexRef.current += 1;
+    spawnParticles(8, ['♪', '♫', '✦', '★'], ['#b93636', '#f87171', '#fecaca', '#c084fc']);
+    triggerTemporaryMood('dance', quip, 2900);
+  };
+
+  const handleScan = () => {
+    setInteractions((n) => n + 1);
+    const report = SCAN_REPORTS[scanIndexRef.current % SCAN_REPORTS.length];
+    scanIndexRef.current += 1;
+    spawnParticles(6, ['◈', '▸', '✓', '✦'], ['#38bdf8', '#f87171', '#b93636']);
+    triggerTemporaryMood('scan', report, 2800);
   };
 
   const handleThink = () => {
     setInteractions((n) => n + 1);
     const thought = THINK_ACTIONS[thinkIndexRef.current % THINK_ACTIONS.length];
     thinkIndexRef.current += 1;
-    spawnParticles(5, ['λ', '0', '1', '∑'], ['#c084fc', '#a855f7', '#fbbf24']);
+    spawnParticles(5, ['λ', '0', '1', '∑'], ['#c084fc', '#a855f7', '#f87171']);
     triggerTemporaryMood('think', thought, 2700);
   };
 
@@ -437,13 +496,19 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
   const isDragging = mood === 'drag';
   const isDizzy = mood === 'dizzy';
   const isPurr = mood === 'purr';
+  const isWaving = mood === 'wave';
+  const isWakingUp = mood === 'wakeup';
+  const isDancing = mood === 'dance';
+  const isScanning = mood === 'scan';
   const shouldAnimate = !prefersReducedMotion && isInView;
 
   const primaryGlow = isSupernova
     ? '#c084fc'
-    : isThinking
-      ? '#a855f7'
-      : '#fbbf24';
+    : isScanning
+      ? '#38bdf8'
+      : isThinking
+        ? '#a855f7'
+        : '#b93636';
 
   return (
     <div ref={stageRef} className="relative w-full" style={{ perspective: 1100 }}>
@@ -451,22 +516,24 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
         style={!shouldAnimate ? undefined : { rotateX: cardRotateX, rotateY: cardRotateY }}
         className="relative overflow-hidden rounded-3xl border border-[var(--koda-gold-border)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-[var(--shadow-card)] transition-colors duration-300"
       >
-        {/* Contrasting Solar Amber-Gold & Royal Violet Ambient Glow */}
+        {/* Crimson #B93636 Ambient Glow */}
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-            isSupernova ? 'opacity-100' : isThinking ? 'opacity-85' : 'opacity-75'
+            isSupernova ? 'opacity-100' : isThinking || isScanning ? 'opacity-85' : 'opacity-75'
           }`}
           style={{
             background: isSupernova
-              ? 'radial-gradient(circle at 50% 48%, rgba(192, 132, 252, 0.28), rgba(245, 158, 11, 0.22) 42%, transparent 74%)'
-              : isThinking
-                ? 'radial-gradient(circle at 50% 48%, rgba(168, 85, 247, 0.22), rgba(245, 158, 11, 0.12) 45%, transparent 72%)'
-                : 'radial-gradient(circle at 50% 48%, rgba(245, 158, 11, 0.2), rgba(234, 88, 12, 0.08) 46%, transparent 72%)',
+              ? 'radial-gradient(circle at 50% 48%, rgba(192, 132, 252, 0.26), rgba(185, 54, 54, 0.24) 42%, transparent 74%)'
+              : isScanning
+                ? 'radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.22), rgba(185, 54, 54, 0.16) 45%, transparent 72%)'
+                : isThinking
+                  ? 'radial-gradient(circle at 50% 48%, rgba(168, 85, 247, 0.22), rgba(185, 54, 54, 0.14) 45%, transparent 72%)'
+                  : 'radial-gradient(circle at 50% 48%, rgba(185, 54, 54, 0.22), rgba(127, 29, 29, 0.08) 46%, transparent 72%)',
           }}
         />
 
-        {/* Top Header Bar — Distinct Solar Amber Identity */}
+        {/* Top Header Bar — Distinct Crimson Identity */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3 mb-3">
           <div className="flex items-center gap-2 min-w-0">
             <span className="relative flex h-2.5 w-2.5 shrink-0">
@@ -480,7 +547,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
               />
             </span>
             <span className="font-mono-label text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
-              <strong className="font-semibold text-[var(--koda-gold)]">KODA</strong> · Solar AI Companion
+              <strong className="font-semibold text-[var(--koda-gold)]">KODA</strong> · Crimson AI Companion
             </span>
           </div>
           <span className="font-mono-label text-[11px] rounded-full border border-[var(--koda-gold-border)] bg-[var(--koda-gold-soft)] px-2.5 py-0.5 text-[var(--koda-gold)] whitespace-nowrap shrink-0">
@@ -488,9 +555,17 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
               ? '⚡ Overclocked'
               : isSleepy
                 ? '💤 Snoozing'
-                : interactions > 0
-                  ? `${interactions}× Energy`
-                  : 'Drag · Pet · Boop'}
+                : isWaving
+                  ? '👋 Waving'
+                  : isWakingUp
+                    ? '☀️ Awake!'
+                    : isDancing
+                      ? '🎵 Grooving'
+                      : isScanning
+                        ? '📡 Scanning'
+                        : interactions > 0
+                          ? `${interactions}× Energy`
+                          : 'Drag · Pet · Boop'}
           </span>
         </div>
 
@@ -553,7 +628,9 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                 className={`rounded-full border px-3.5 py-1 text-xs font-medium shadow-sm text-center ${
                   isSupernova || isThinking
                     ? 'border-[var(--koda-violet-border)] bg-[var(--koda-violet-soft)] text-[var(--text-primary)]'
-                    : 'border-[var(--koda-gold-border)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                    : isScanning
+                      ? 'border-sky-400/50 bg-sky-500/15 text-[var(--text-primary)]'
+                      : 'border-[var(--koda-gold-border)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
                 }`}
               >
                 {speech}
@@ -573,7 +650,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                     animate={{ scale: 2.25, opacity: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.9, repeat: 2, ease: 'easeOut' }}
-                    className="pointer-events-none absolute h-36 w-36 rounded-full border-2 border-amber-400"
+                    className="pointer-events-none absolute h-36 w-36 rounded-full border-2 border-[#b93636]"
                   />
                   <motion.span
                     aria-hidden="true"
@@ -587,6 +664,20 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
               )}
             </AnimatePresence>
 
+            {/* Scan Sonar Pulse Ring */}
+            <AnimatePresence>
+              {isScanning && (
+                <motion.span
+                  aria-hidden="true"
+                  initial={{ scale: 0.65, opacity: 0.85 }}
+                  animate={{ scale: 2.1, opacity: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 1.0, repeat: 2, ease: 'easeOut' }}
+                  className="pointer-events-none absolute h-36 w-36 rounded-full border-2 border-sky-400"
+                />
+              )}
+            </AnimatePresence>
+
             {/* Sleepy Floating zZz */}
             <AnimatePresence>
               {isSleepy && (
@@ -597,7 +688,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                       initial={{ opacity: 0, y: 12, x: 0, scale: 0.7 }}
                       animate={{ opacity: [0, 0.95, 0], y: -26, x: 14 + idx * 6, scale: 1.1 }}
                       transition={{ duration: 2.2, delay: idx * 0.65, repeat: Infinity, ease: 'easeOut' }}
-                      className="absolute font-mono-label text-xs font-bold text-amber-400"
+                      className="absolute font-mono-label text-xs font-bold text-[var(--koda-gold)]"
                     >
                       {ch}
                     </motion.span>
@@ -628,6 +719,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
               dragElastic={0.35}
               dragTransition={{ bounceStiffness: 340, bounceDamping: 16 }}
               onDragStart={() => {
+                manualNapRef.current = false;
                 wasDraggingRef.current = true;
                 if (moodTimeoutRef.current) window.clearTimeout(moodTimeoutRef.current);
                 setMood('drag');
@@ -637,10 +729,10 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                 const speed = Math.hypot(info.velocity.x, info.velocity.y);
                 setInteractions((n) => n + 1);
                 if (speed > 260) {
-                  spawnParticles(7, ['🌀', '✦', '★'], ['#fbbf24', '#c084fc', '#fb923c']);
+                  spawnParticles(7, ['🌀', '✦', '★'], ['#b93636', '#c084fc', '#f87171']);
                   triggerTemporaryMood('dizzy', 'Wheeee! Okay, recalibrating my gyroscopes 😵‍💫', 2200);
                 } else {
-                  spawnParticles(5, ['✦', '•'], ['#fbbf24', '#fde68a']);
+                  spawnParticles(5, ['✦', '•'], ['#b93636', '#fca5a5']);
                   triggerTemporaryMood('happy', 'Boing! Back in orbit ✨', 1600);
                 }
               }}
@@ -651,10 +743,10 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
               <motion.button
                 type="button"
                 data-cursor="interactive"
-                aria-label="Interact with KODA, Ahsan's solar gold AI companion. Click to boop, drag to bounce, pet head, or triple-click for Supernova mode."
+                aria-label="Interact with KODA, Ahsan's crimson AI companion. Click to boop, drag to bounce, pet head, or triple-click for Supernova mode."
                 onClick={handleMascotClick}
                 onMouseEnter={() => {
-                  if (mood === 'idle' || mood === 'sleepy') {
+                  if (mood === 'idle' || (mood === 'sleepy' && !manualNapRef.current)) {
                     setMood('hover');
                     setSpeech('Hey! Boop, pet, or drag me around ✨');
                   }
@@ -668,81 +760,112 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                 animate={
                   !shouldAnimate
                     ? undefined
-                    : {
-                        y: isSleepy
-                          ? [0, 3, 0]
-                          : hopTrigger > 0
-                            ? [0, -24, 5, 0]
-                            : [0, -7, 0],
-                        scaleX: isDragging ? 0.94 : hopTrigger > 0 ? [1, 0.88, 1.13, 1] : 1,
-                        scaleY: isDragging ? 1.08 : hopTrigger > 0 ? [1, 1.14, 0.87, 1] : 1,
-                        rotate: spinAngle,
-                      }
+                    : isDancing
+                      ? {
+                          y: [0, -14, 0, -14, 0],
+                          rotate: [spinAngle, spinAngle - 7, spinAngle + 7, spinAngle - 7, spinAngle],
+                          scaleX: [1, 1.04, 0.96, 1.04, 1],
+                          scaleY: [1, 0.96, 1.04, 0.96, 1],
+                        }
+                      : isWakingUp
+                        ? {
+                            y: [0, -18, 4, 0],
+                            scaleX: [1, 1.09, 0.95, 1],
+                            scaleY: [1, 0.92, 1.08, 1],
+                            rotate: spinAngle,
+                          }
+                        : {
+                            y: isSleepy
+                              ? [0, 3, 0]
+                              : hopTrigger > 0
+                                ? [0, -24, 5, 0]
+                                : [0, -7, 0],
+                            scaleX: isDragging ? 0.94 : hopTrigger > 0 ? [1, 0.88, 1.13, 1] : 1,
+                            scaleY: isDragging ? 1.08 : hopTrigger > 0 ? [1, 1.14, 0.87, 1] : 1,
+                            rotate: spinAngle,
+                          }
                 }
                 transition={
-                  hopTrigger > 0
-                    ? {
-                        y: { duration: 0.54, ease: [0.22, 1, 0.36, 1] },
-                        scaleX: { duration: 0.54 },
-                        scaleY: { duration: 0.54 },
-                        rotate: { duration: 0.72, ease: [0.22, 1, 0.36, 1] },
-                      }
-                    : {
-                        y: { duration: isSleepy ? 4.4 : 3.2, repeat: Infinity, ease: 'easeInOut' },
-                      }
+                  isDancing
+                    ? { duration: 1.05, repeat: Infinity, ease: 'easeInOut' }
+                    : isWakingUp
+                      ? { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
+                      : hopTrigger > 0
+                        ? {
+                            y: { duration: 0.54, ease: [0.22, 1, 0.36, 1] },
+                            scaleX: { duration: 0.54 },
+                            scaleY: { duration: 0.54 },
+                            rotate: { duration: 0.72, ease: [0.22, 1, 0.36, 1] },
+                          }
+                        : {
+                            y: { duration: isSleepy ? 4.4 : 3.2, repeat: Infinity, ease: 'easeInOut' },
+                          }
                 }
                 whileTap={{ scale: 0.91 }}
                 className="relative focus-visible:outline-none rounded-full p-1 cursor-grab active:cursor-grabbing"
               >
                 <motion.svg
-                  viewBox="0 0 260 225"
-                  className="h-44 w-52 sm:h-48 sm:w-56 will-change-transform"
+                  viewBox="-18 -14 296 250"
+                  className="h-44 w-56 sm:h-48 sm:w-60 overflow-visible will-change-transform"
                   style={!shouldAnimate ? undefined : { rotate: headRotate }}
                   role="img"
                   aria-hidden="true"
                 >
                   <defs>
-                    {/* Brushed Solar Amber-Gold Sculptural Shell */}
-                    <linearGradient id="koda-gold-shell" x1="15%" y1="0%" x2="88%" y2="100%">
-                      <stop offset="0%" stopColor="#fef08a" />
-                      <stop offset="28%" stopColor="#fbbf24" />
-                      <stop offset="68%" stopColor="#f59e0b" />
-                      <stop offset="100%" stopColor="#b45309" />
+                    {/* Brushed Crimson (#B93636) Sculptural Shell */}
+                    <linearGradient id="koda-crimson-shell" x1="15%" y1="0%" x2="88%" y2="100%">
+                      <stop offset="0%" stopColor="#e86a6a" />
+                      <stop offset="30%" stopColor="#cc4545" />
+                      <stop offset="62%" stopColor="#b93636" />
+                      <stop offset="100%" stopColor="#751d1d" />
                     </linearGradient>
 
                     {/* Inner Metallic Chassis Bevel */}
-                    <linearGradient id="koda-gold-rim" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#fef9c3" />
-                      <stop offset="50%" stopColor="#f59e0b" />
-                      <stop offset="100%" stopColor="#c084fc" />
+                    <linearGradient id="koda-crimson-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#fecaca" />
+                      <stop offset="50%" stopColor="#b93636" />
+                      <stop offset="100%" stopColor="#f87171" />
                     </linearGradient>
 
-                    {/* Smoked Obsidian-Plum Glass Visor */}
+                    {/* Smoked Obsidian-Crimson Glass Visor */}
                     <linearGradient id="koda-visor" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#1b1426" />
-                      <stop offset="55%" stopColor="#120e1b" />
-                      <stop offset="100%" stopColor="#1f162d" />
+                      <stop offset="0%" stopColor="#1e1014" />
+                      <stop offset="55%" stopColor="#12090c" />
+                      <stop offset="100%" stopColor="#241217" />
                     </linearGradient>
 
-                    {/* Warm Levitation Thruster Glow */}
+                    {/* Crimson Levitation Thruster Glow */}
                     <radialGradient id="koda-thruster" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor={isSupernova ? '#c084fc' : '#fde047'} stopOpacity="0.9" />
-                      <stop offset="55%" stopColor="#f59e0b" stopOpacity="0.35" />
-                      <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+                      <stop
+                        offset="0%"
+                        stopColor={isSupernova ? '#c084fc' : isScanning ? '#38bdf8' : '#f87171'}
+                        stopOpacity="0.9"
+                      />
+                      <stop offset="55%" stopColor="#b93636" stopOpacity="0.38" />
+                      <stop offset="100%" stopColor="#b93636" stopOpacity="0" />
                     </radialGradient>
 
-                    {/* Soft Pre-Baked Ambient Aura behind Shell (replaces costly CSS drop-shadow + feGaussianBlur) */}
+                    {/* Soft Pre-Baked Ambient Aura behind Shell */}
                     <radialGradient id="koda-aura" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor={isSupernova ? '#c084fc' : '#f59e0b'} stopOpacity="0.34" />
-                      <stop offset="65%" stopColor="#f59e0b" stopOpacity="0.08" />
-                      <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+                      <stop
+                        offset="0%"
+                        stopColor={isSupernova ? '#c084fc' : isScanning ? '#38bdf8' : '#b93636'}
+                        stopOpacity="0.34"
+                      />
+                      <stop offset="65%" stopColor="#b93636" stopOpacity="0.09" />
+                      <stop offset="100%" stopColor="#b93636" stopOpacity="0" />
                     </radialGradient>
+
+                    {/* Visor Clip Path for Scan Beam */}
+                    <clipPath id="koda-visor-clip">
+                      <rect x="66" y="66" width="128" height="84" rx="36" />
+                    </clipPath>
                   </defs>
 
                   {/* Zero-cost radial glow behind KODA */}
                   <circle cx="130" cy="112" r="92" fill="url(#koda-aura)" />
 
-                  {/* Dynamic Levitation Ground Shadow (GPU scaleX instead of CPU SVG rx attribute) */}
+                  {/* Dynamic Levitation Ground Shadow */}
                   <motion.ellipse
                     cx="130"
                     cy="208"
@@ -767,12 +890,14 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                     animate={
                       !shouldAnimate
                         ? undefined
-                        : { rotate: isSupernova ? 360 : [0, 8, 0, -8, 0] }
+                        : { rotate: isSupernova || isScanning ? 360 : [0, 8, 0, -8, 0] }
                     }
                     transition={
                       isSupernova
                         ? { duration: 1.4, repeat: Infinity, ease: 'linear' }
-                        : { duration: 6.5, repeat: Infinity, ease: 'easeInOut' }
+                        : isScanning
+                          ? { duration: 2.2, repeat: Infinity, ease: 'linear' }
+                          : { duration: 6.5, repeat: Infinity, ease: 'easeInOut' }
                     }
                   >
                     <ellipse
@@ -782,33 +907,33 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                       ry="34"
                       transform="rotate(-14 130 115)"
                       fill="none"
-                      stroke={isSupernova ? '#c084fc' : '#fbbf24'}
-                      strokeOpacity={isSupernova ? '0.68' : '0.32'}
+                      stroke={isSupernova ? '#c084fc' : isScanning ? '#38bdf8' : '#b93636'}
+                      strokeOpacity={isSupernova || isScanning ? '0.72' : '0.42'}
                       strokeWidth="2"
                       strokeDasharray="10 7"
                     />
-                    {/* Orbiting Gold Satellite Spark */}
+                    {/* Orbiting Satellite Spark */}
                     <circle
                       cx="228"
                       cy="90"
                       r="4.2"
-                      fill={isSupernova ? '#e879f9' : '#fde047'}
+                      fill={isSupernova ? '#e879f9' : isScanning ? '#38bdf8' : '#f87171'}
                     />
                     <circle
                       cx="32"
                       cy="140"
                       r="3"
-                      fill="#c084fc"
-                      opacity="0.85"
+                      fill={isScanning ? '#7dd3fc' : '#fca5a5'}
+                      opacity="0.88"
                     />
                   </motion.g>
 
-                  {/* Hovering Plasma Crown Halo (Distinct from stick antenna) */}
+                  {/* Hovering Plasma Crown Halo */}
                   <motion.g
                     animate={
                       !shouldAnimate
                         ? undefined
-                        : { y: [0, -4, 0], opacity: isSleepy ? 0.35 : [0.82, 1, 0.82] }
+                        : { y: [0, -4, 0], opacity: isSleepy ? 0.32 : [0.82, 1, 0.82] }
                     }
                     transition={{ duration: isSupernova ? 0.7 : 2.4, repeat: Infinity, ease: 'easeInOut' }}
                   >
@@ -818,14 +943,14 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                       rx="28"
                       ry="7"
                       fill="none"
-                      stroke={isSupernova ? '#c084fc' : '#fde047'}
+                      stroke={isSupernova ? '#c084fc' : isScanning ? '#38bdf8' : '#f87171'}
                       strokeWidth="3.2"
                     />
                     <circle
                       cx="130"
                       cy="26"
                       r="4.5"
-                      fill={isSupernova ? '#e879f9' : '#fef08a'}
+                      fill={isSupernova ? '#e879f9' : isScanning ? '#7dd3fc' : '#fecaca'}
                     />
                   </motion.g>
 
@@ -840,28 +965,28 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                   {/* Sculptural Ear-Crests / Acoustic Wings */}
                   <path
                     d="M 48 92 C 32 94, 28 124, 48 134 Z"
-                    fill="url(#koda-gold-shell)"
-                    stroke="#fef9c3"
+                    fill="url(#koda-crimson-shell)"
+                    stroke="#fecaca"
                     strokeOpacity="0.6"
                     strokeWidth="1.5"
                   />
                   <path
                     d="M 212 92 C 228 94, 232 124, 212 134 Z"
-                    fill="url(#koda-gold-shell)"
-                    stroke="#fef9c3"
+                    fill="url(#koda-crimson-shell)"
+                    stroke="#fecaca"
                     strokeOpacity="0.6"
                     strokeWidth="1.5"
                   />
 
-                  {/* Main Sculptural Solar-Gold Rounded Pod Chassis */}
+                  {/* Main Sculptural Crimson (#B93636) Rounded Pod Chassis */}
                   <rect
                     x="50"
                     y="44"
                     width="160"
                     height="130"
                     rx="58"
-                    fill="url(#koda-gold-shell)"
-                    stroke="url(#koda-gold-rim)"
+                    fill="url(#koda-crimson-shell)"
+                    stroke="url(#koda-crimson-rim)"
                     strokeWidth="2.8"
                   />
 
@@ -870,7 +995,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                     d="M 86 54 C 110 47, 150 47, 174 54"
                     fill="none"
                     stroke="#ffffff"
-                    strokeOpacity="0.52"
+                    strokeOpacity="0.46"
                     strokeWidth="5"
                     strokeLinecap="round"
                   />
@@ -883,10 +1008,36 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                     height="84"
                     rx="36"
                     fill="url(#koda-visor)"
-                    stroke={isSupernova || isThinking ? '#c084fc' : '#fde047'}
-                    strokeOpacity={isSupernova ? '0.95' : '0.65'}
+                    stroke={isSupernova || isThinking ? '#c084fc' : isScanning ? '#38bdf8' : '#f87171'}
+                    strokeOpacity={isSupernova || isScanning ? '0.95' : '0.68'}
                     strokeWidth="2.2"
                   />
+
+                  {/* Animated Holographic Scan Beam inside Visor */}
+                  {isScanning && shouldAnimate && (
+                    <g clipPath="url(#koda-visor-clip)">
+                      <motion.rect
+                        x="66"
+                        y="66"
+                        width="128"
+                        height="16"
+                        fill="#38bdf8"
+                        opacity="0.28"
+                        animate={{ y: [66, 134, 66] }}
+                        transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut' }}
+                      />
+                      <motion.line
+                        x1="66"
+                        x2="194"
+                        y1="74"
+                        y2="74"
+                        stroke="#7dd3fc"
+                        strokeWidth="2.2"
+                        animate={{ y1: [74, 142, 74], y2: [74, 142, 74] }}
+                        transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut' }}
+                      />
+                    </g>
+                  )}
 
                   {/* Diagonal Glass Glare Streak */}
                   <path
@@ -900,11 +1051,18 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
 
                   {/* Cursor-Tracking Expressive Face Layer */}
                   <motion.g style={prefersReducedMotion ? undefined : { x: eyeOffsetX, y: eyeOffsetY }}>
-                    {/* Warm Glowing Cheeks on delight/hover/purr */}
-                    {(mood === 'hover' || mood === 'happy' || isPurr || mood === 'spark' || isSupernova) && (
+                    {/* Warm Rosy Cheeks on delight/hover/purr/wave/dance/wakeup */}
+                    {(mood === 'hover' ||
+                      mood === 'happy' ||
+                      isWaving ||
+                      isWakingUp ||
+                      isDancing ||
+                      isPurr ||
+                      mood === 'spark' ||
+                      isSupernova) && (
                       <>
-                        <ellipse cx="88" cy="126" rx="11" ry="5.5" fill="#fb923c" opacity="0.4" />
-                        <ellipse cx="172" cy="126" rx="11" ry="5.5" fill="#fb923c" opacity="0.4" />
+                        <ellipse cx="88" cy="126" rx="11" ry="5.5" fill="#f87171" opacity="0.45" />
+                        <ellipse cx="172" cy="126" rx="11" ry="5.5" fill="#f87171" opacity="0.45" />
                       </>
                     )}
 
@@ -913,7 +1071,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                       /* Peaceful Closed Curved Nap Eyes */
                       <g
                         fill="none"
-                        stroke="#fbbf24"
+                        stroke="#fca5a5"
                         strokeWidth="4.2"
                         strokeLinecap="round"
                         opacity="0.78"
@@ -921,11 +1079,19 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                         <path d="M 90 107 Q 103 116 116 107" />
                         <path d="M 144 107 Q 157 116 170 107" />
                       </g>
+                    ) : isScanning ? (
+                      /* Focused Cyan-Rose Scanner Eyes */
+                      <g>
+                        <rect x="88" y="100" width="30" height="10" rx="5" fill="#38bdf8" />
+                        <rect x="142" y="100" width="30" height="10" rx="5" fill="#38bdf8" />
+                        <circle cx="103" cy="105" r="2.6" fill="#ffffff" />
+                        <circle cx="157" cy="105" r="2.6" fill="#ffffff" />
+                      </g>
                     ) : isDizzy ? (
                       /* Playful Spiral/Swirl Eyes after fast flick */
                       <g
                         fill="none"
-                        stroke="#fde047"
+                        stroke="#fecaca"
                         strokeWidth="3.5"
                         strokeLinecap="round"
                       >
@@ -937,18 +1103,18 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                     ) : isDragging ? (
                       /* Wide Surprised O_O Eyes while dragged */
                       <g>
-                        <circle cx="103" cy="104" r="13" fill="#fef08a" />
-                        <circle cx="103" cy="104" r="5" fill="#1b1426" />
+                        <circle cx="103" cy="104" r="13" fill="#ffe4e6" />
+                        <circle cx="103" cy="104" r="5" fill="#1e1014" />
                         <circle cx="107" cy="100" r="2.6" fill="#ffffff" />
-                        <circle cx="157" cy="104" r="13" fill="#fef08a" />
-                        <circle cx="157" cy="104" r="5" fill="#1b1426" />
+                        <circle cx="157" cy="104" r="13" fill="#ffe4e6" />
+                        <circle cx="157" cy="104" r="5" fill="#1e1014" />
                         <circle cx="161" cy="100" r="2.6" fill="#ffffff" />
                       </g>
-                    ) : mood === 'happy' || isPurr ? (
+                    ) : mood === 'happy' || isWaving || isWakingUp || isDancing || isPurr ? (
                       /* Joyful Crescent ^ ^ Eyes */
                       <g
                         fill="none"
-                        stroke={isPurr ? '#fde047' : '#fef08a'}
+                        stroke="#ffe4e6"
                         strokeWidth="5.2"
                         strokeLinecap="round"
                       >
@@ -957,22 +1123,22 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                       </g>
                     ) : mood === 'spark' || isSupernova ? (
                       /* 4-Point Prismatic Star Eyes */
-                      <g fill={isSupernova ? '#e879f9' : '#fde047'}>
+                      <g fill={isSupernova ? '#e879f9' : '#fecaca'}>
                         <path d="M 103 88 L 107.5 100.5 L 120 105 L 107.5 109.5 L 103 122 L 98.5 109.5 L 86 105 L 98.5 100.5 Z" />
                         <path d="M 157 88 L 161.5 100.5 L 174 105 L 161.5 109.5 L 157 122 L 152.5 109.5 L 140 105 L 152.5 100.5 Z" />
                       </g>
                     ) : isThinking ? (
-                      /* Curious Asymmetric Violet/Gold Computing Eyes */
+                      /* Curious Asymmetric Violet/Rose Computing Eyes */
                       <g>
                         <rect x="92" y="97" width="22" height="16" rx="8" fill="#c084fc" />
                         <circle cx="107" cy="102" r="3.2" fill="#ffffff" />
-                        <rect x="146" y="92" width="22" height="25" rx="10" fill="#fde047" />
+                        <rect x="146" y="92" width="22" height="25" rx="10" fill="#fecaca" />
                         <circle cx="161" cy="99" r="3.8" fill="#ffffff" />
                       </g>
                     ) : isBlinking ? (
                       /* Crisp Blink Lines */
                       <g
-                        stroke="#fef08a"
+                        stroke="#ffe4e6"
                         strokeWidth="4.5"
                         strokeLinecap="round"
                       >
@@ -980,7 +1146,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                         <line x1="145" y1="105" x2="169" y2="105" />
                       </g>
                     ) : (
-                      /* Living Warm Ivory-Gold Eyes with Proximity Dilation */
+                      /* Living Warm Rose-Ivory Eyes with Proximity Dilation */
                       <g>
                         <rect
                           x="92"
@@ -988,7 +1154,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                           width="22"
                           height={isNear || mood === 'hover' ? '28' : '24'}
                           rx="11"
-                          fill="#fef08a"
+                          fill="#ffe4e6"
                         />
                         <circle cx="107" cy="99" r="4" fill="#ffffff" opacity="0.96" />
                         <circle cx="99" cy="110" r="1.8" fill="#ffffff" opacity="0.6" />
@@ -999,7 +1165,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                           width="22"
                           height={isNear || mood === 'hover' ? '28' : '24'}
                           rx="11"
-                          fill="#fef08a"
+                          fill="#ffe4e6"
                         />
                         <circle cx="161" cy="99" r="4" fill="#ffffff" opacity="0.96" />
                         <circle cx="153" cy="110" r="1.8" fill="#ffffff" opacity="0.6" />
@@ -1020,24 +1186,40 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                           />
                         ))}
                       </g>
+                    ) : isScanning ? (
+                      <line
+                        x1="118"
+                        y1="130"
+                        x2="142"
+                        y2="130"
+                        stroke="#38bdf8"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                      />
                     ) : isDragging || isDizzy ? (
-                      <circle cx="130" cy="131" r="4.5" fill="none" stroke="#fde047" strokeWidth="3" />
+                      <circle cx="130" cy="131" r="4.5" fill="none" stroke="#fecaca" strokeWidth="3" />
                     ) : isSleepy ? (
                       <line
                         x1="124"
                         y1="131"
                         x2="136"
                         y2="131"
-                        stroke="#fbbf24"
+                        stroke="#fca5a5"
                         strokeWidth="2.8"
                         strokeLinecap="round"
                         opacity="0.7"
                       />
-                    ) : mood === 'happy' || isPurr || mood === 'spark' || isSupernova ? (
+                    ) : mood === 'happy' ||
+                      isWaving ||
+                      isWakingUp ||
+                      isDancing ||
+                      isPurr ||
+                      mood === 'spark' ||
+                      isSupernova ? (
                       <path
                         d="M 116 126 Q 130 140 144 126"
                         fill="none"
-                        stroke={isSupernova ? '#e879f9' : '#fde047'}
+                        stroke={isSupernova ? '#e879f9' : '#ffe4e6'}
                         strokeWidth="4"
                         strokeLinecap="round"
                       />
@@ -1045,7 +1227,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                       <path
                         d="M 120 128 Q 130 135 140 128"
                         fill="none"
-                        stroke="#fef08a"
+                        stroke="#ffe4e6"
                         strokeWidth="3.2"
                         strokeLinecap="round"
                         opacity="0.9"
@@ -1053,80 +1235,126 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                     )}
                   </motion.g>
 
-                  {/* Left Articulated Floating Golden Hand/Mitten */}
+                  {/* KODA's Right Arm (Viewer's Left) — Unclipped Articulated Waving Arm */}
                   <motion.g
                     style={
                       !shouldAnimate
                         ? undefined
-                        : { x: handOffsetX, y: handOffsetY, originX: '34px', originY: '148px' }
+                        : { x: handOffsetX, y: handOffsetY, originX: '32px', originY: '148px' }
                     }
                     animate={
                       !shouldAnimate
                         ? undefined
-                        : mood === 'happy' || isSupernova
-                          ? { y: [-18, -28, -16], rotate: [-14, -34, -10, -28, 0] }
-                          : isDragging
-                            ? { y: -14, rotate: -25 }
-                            : isSleepy
-                              ? { y: 6, rotate: 4 }
-                              : { y: [0, -4, 0], rotate: [0, -5, 0] }
+                        : isWaving
+                          ? {
+                              x: -14,
+                              y: -46,
+                              rotate: [0, -24, 16, -24, 14, -18, 0],
+                            }
+                          : isWakingUp
+                            ? { x: -10, y: -38, rotate: -26 }
+                            : isDancing
+                              ? { y: [-24, 4, -24], rotate: [-22, 10, -22] }
+                              : mood === 'happy' || isSupernova
+                                ? { x: -6, y: [-16, -26, -14], rotate: [-12, -28, -8, -24, 0] }
+                                : isDragging
+                                  ? { y: -14, rotate: -22 }
+                                  : isSleepy
+                                    ? { y: 6, rotate: 4 }
+                                    : { x: 0, y: [0, -4, 0], rotate: [0, -5, 0] }
                     }
-                    transition={{
-                      duration: mood === 'happy' || isSupernova ? 0.65 : 2.8,
-                      repeat: mood === 'happy' || isSupernova ? 2 : Infinity,
-                      ease: 'easeInOut',
-                    }}
+                    transition={
+                      isWaving
+                        ? { duration: 1.35, repeat: 1, ease: 'easeInOut' }
+                        : isDancing
+                          ? { duration: 0.55, repeat: Infinity, ease: 'easeInOut' }
+                          : isWakingUp
+                            ? { duration: 0.5, ease: 'easeOut' }
+                            : {
+                                duration: mood === 'happy' || isSupernova ? 0.65 : 2.8,
+                                repeat: mood === 'happy' || isSupernova ? 2 : Infinity,
+                                ease: 'easeInOut',
+                              }
+                    }
                   >
+                    {/* Animated Wave Motion Arcs when Waving */}
+                    {isWaving && (
+                      <g
+                        fill="none"
+                        stroke="#f87171"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        opacity="0.85"
+                      >
+                        <path d="M 10 132 Q 4 140 10 148" />
+                        <path d="M 3 128 Q -5 140 3 152" opacity="0.55" />
+                      </g>
+                    )}
                     <rect
-                      x="20"
+                      x="18"
                       y="136"
                       width="24"
                       height="24"
                       rx="12"
-                      fill="url(#koda-gold-shell)"
-                      stroke="#fef9c3"
+                      fill="url(#koda-crimson-shell)"
+                      stroke="#fecaca"
                       strokeWidth="2"
                     />
-                    <circle cx="28" cy="144" r="2.8" fill="#ffffff" opacity="0.55" />
+                    <circle cx="26" cy="144" r="2.8" fill="#ffffff" opacity="0.55" />
                   </motion.g>
 
-                  {/* Right Articulated Floating Golden Hand/Mitten */}
+                  {/* KODA's Left Arm (Viewer's Right) — Articulated Crimson Hand */}
                   <motion.g
                     style={
                       !shouldAnimate
                         ? undefined
-                        : { x: handOffsetX, y: handOffsetY, originX: '226px', originY: '148px' }
+                        : { x: handOffsetX, y: handOffsetY, originX: '228px', originY: '148px' }
                     }
                     animate={
                       !shouldAnimate
                         ? undefined
                         : isThinking
-                          ? { x: -46, y: 10, rotate: 18 }
-                          : isSupernova
-                            ? { y: [-18, -28, -16], rotate: [14, 34, 10, 28, 0] }
-                            : isDragging
-                              ? { y: -14, rotate: 25 }
-                              : isSleepy
-                                ? { y: 6, rotate: -4 }
-                                : { y: [0, -4, 0], rotate: [0, 5, 0] }
+                          ? { x: -42, y: 10, rotate: 16 }
+                          : isWakingUp
+                            ? { x: 10, y: -38, rotate: 26 }
+                            : isDancing
+                              ? { y: [4, -24, 4], rotate: [10, 22, 10] }
+                              : isSupernova
+                                ? { x: 6, y: [-16, -26, -14], rotate: [12, 28, 8, 24, 0] }
+                                : isDragging
+                                  ? { y: -14, rotate: 22 }
+                                  : isSleepy
+                                    ? { y: 6, rotate: -4 }
+                                    : { x: 0, y: [0, -4, 0], rotate: [0, 5, 0] }
                     }
-                    transition={{
-                      duration: isThinking ? 0.45 : isSupernova ? 0.65 : 2.8,
-                      repeat: isThinking || isDragging || isSleepy ? 0 : isSupernova ? 2 : Infinity,
-                      ease: 'easeInOut',
-                    }}
+                    transition={
+                      isDancing
+                        ? { duration: 0.55, repeat: Infinity, ease: 'easeInOut' }
+                        : isWakingUp
+                          ? { duration: 0.5, ease: 'easeOut' }
+                          : {
+                              duration: isThinking ? 0.45 : isSupernova ? 0.65 : 2.8,
+                              repeat:
+                                isThinking || isDragging || isSleepy
+                                  ? 0
+                                  : isSupernova
+                                    ? 2
+                                    : Infinity,
+                              ease: 'easeInOut',
+                            }
+                    }
                   >
                     <rect
-                      x="216"
+                      x="218"
                       y="136"
                       width="24"
                       height="24"
                       rx="12"
-                      fill="url(#koda-gold-shell)"
-                      stroke="#fef9c3"
+                      fill="url(#koda-crimson-shell)"
+                      stroke="#fecaca"
                       strokeWidth="2"
                     />
-                    <circle cx="224" cy="144" r="2.8" fill="#ffffff" opacity="0.55" />
+                    <circle cx="226" cy="144" r="2.8" fill="#ffffff" opacity="0.55" />
                   </motion.g>
 
                   {/* Bottom Core Energy Strip */}
@@ -1136,8 +1364,8 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                     width="36"
                     height="4.5"
                     rx="2.25"
-                    fill={isSupernova ? '#c084fc' : '#fef08a'}
-                    opacity="0.85"
+                    fill={isSupernova ? '#c084fc' : isScanning ? '#38bdf8' : '#fecaca'}
+                    opacity="0.88"
                   />
                 </motion.svg>
               </motion.button>
@@ -1145,25 +1373,83 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
           </div>
         </div>
 
-        {/* Interactive Mood & Trick Control Bar — Gold & Violet Palette */}
-        <div className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-stage)] px-3.5 py-2.5">
+        {/* Interactive Mood & Trick Control Bar — Crimson #B93636 Palette */}
+        <div className="relative z-10 mt-3 flex flex-col gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-stage)] px-3.5 py-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={handleWave}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--koda-gold-strong)] hover:text-[var(--koda-gold)] transition-colors cursor-pointer"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                isWaving
+                  ? 'border-[var(--koda-gold-strong)] bg-[var(--koda-gold-soft)] text-[var(--koda-gold)] font-semibold'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--koda-gold-strong)] hover:text-[var(--koda-gold)]'
+              }`}
             >
               <Hand className="h-3.5 w-3.5 text-[var(--koda-gold-strong)]" />
               Wave
             </button>
+
+            <button
+              type="button"
+              onClick={handleWakeOrNap}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                isSleepy
+                  ? 'border-[var(--koda-gold-strong)] bg-[var(--koda-gold-strong)] text-white font-semibold shadow-sm'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--koda-gold-strong)] hover:text-[var(--koda-gold)]'
+              }`}
+            >
+              {isSleepy ? (
+                <>
+                  <Sun className="h-3.5 w-3.5" />
+                  Wake Up
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-[var(--koda-gold-strong)]" />
+                  Nap
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDance}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                isDancing
+                  ? 'border-[var(--koda-gold-strong)] bg-[var(--koda-gold-soft)] text-[var(--koda-gold)] font-semibold'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--koda-gold-strong)] hover:text-[var(--koda-gold)]'
+              }`}
+            >
+              <Music className="h-3.5 w-3.5 text-[var(--koda-gold-strong)]" />
+              Dance
+            </button>
+
+            <button
+              type="button"
+              onClick={handleScan}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                isScanning
+                  ? 'border-sky-400 bg-sky-500/15 text-sky-400 font-semibold'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-sky-400 hover:text-sky-400'
+              }`}
+            >
+              <Radar className="h-3.5 w-3.5 text-sky-400" />
+              Scan
+            </button>
+
             <button
               type="button"
               onClick={handleThink}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--koda-violet)] hover:text-[var(--koda-violet)] transition-colors cursor-pointer"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                isThinking
+                  ? 'border-[var(--koda-violet)] bg-[var(--koda-violet-soft)] text-[var(--koda-violet)] font-semibold'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--koda-violet)] hover:text-[var(--koda-violet)]'
+              }`}
             >
               <Brain className="h-3.5 w-3.5 text-[var(--koda-violet)]" />
               Think
             </button>
+
             <button
               type="button"
               onClick={triggerSupernova}
@@ -1174,10 +1460,13 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
             </button>
           </div>
 
-          <span className="inline-flex items-center gap-1 font-mono-label text-[11px] text-[var(--text-muted)]">
-            <Sparkles className="h-3 w-3 text-[var(--koda-gold-strong)]" />
-            Drag · Pet · 3× click
-          </span>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] font-mono-label text-[var(--text-muted)]">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+              <Sparkles className="h-3 w-3 shrink-0 text-[var(--koda-gold-strong)]" />
+              Drag · Pet · 3× click
+            </span>
+            <span className="text-[var(--koda-gold)] font-medium whitespace-nowrap">#B93636 Crimson</span>
+          </div>
         </div>
       </motion.div>
     </div>
