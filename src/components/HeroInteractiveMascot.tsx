@@ -467,7 +467,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
         />
 
         {/* Top Header Bar — Distinct Solar Amber Identity */}
-        <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3 mb-3">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3 mb-3">
           <div className="flex items-center gap-2 min-w-0">
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               <span
@@ -479,7 +479,7 @@ export function HeroInteractiveMascot({ ctaCue = null }: HeroInteractiveMascotPr
                 style={{ backgroundColor: primaryGlow }}
               />
             </span>
-            <span className="font-mono-label text-[11px] uppercase tracking-wider text-[var(--text-muted)] truncate">
+            <span className="font-mono-label text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
               <strong className="font-semibold text-[var(--koda-gold)]">KODA</strong> · Solar AI Companion
             </span>
           </div>

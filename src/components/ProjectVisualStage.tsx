@@ -358,7 +358,7 @@ export function ProjectVisualStage({
         <span className="font-mono-label text-xs uppercase tracking-wider text-[var(--accent)] whitespace-nowrap shrink-0">
           Architecture · {activeProject.indexLabel} / 0{projects.length}
         </span>
-        <span className="font-mono-label text-[11px] text-[var(--text-muted)] truncate">
+        <span className="font-mono-label text-xs font-medium text-[var(--text-secondary)] truncate">
           {activeProject.roleTag}
         </span>
       </div>
@@ -384,7 +384,7 @@ export function ProjectVisualStage({
         <h3 className="font-display text-2xl font-bold text-[var(--text-primary)]">
           {activeProject.title}
         </h3>
-        <p className="text-sm text-[var(--text-muted)]">{activeProject.subtitle}</p>
+        <p className="text-[15px] text-[var(--text-secondary)] leading-relaxed">{activeProject.subtitle}</p>
       </div>
 
       {/* Clickable 5-Dot Project Rail */}

@@ -43,7 +43,7 @@ export const SITE_CONFIG = {
   headlineLine1: 'Models that think.',
   headlineLine2: 'Systems that ship.',
   intro:
-    'AI & Data Science Engineer building honest AI agents, self-checking data tools, live forecasting engines, and production web apps that people can actually trust.',
+    'I build practical AI tools, data systems, and web apps. I like keeping things clear, measurable, and genuinely useful.',
   availability: 'Open to AI, Data Science & ML Engineering Roles',
   location: 'Rawalpindi, Pakistan',
   email: 'ahsankamran613@gmail.com',

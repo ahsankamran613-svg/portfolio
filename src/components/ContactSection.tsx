@@ -85,13 +85,13 @@ export function ContactSection() {
             {/* Left Side: Direct Info & Socials */}
             <div className="lg:col-span-5 space-y-6">
               <div>
-                <p className="font-mono-label text-xs uppercase tracking-[0.16em] text-[var(--accent)] mb-2">
+                <p className="font-mono-label text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)] mb-2">
                   04 · Get In Touch
                 </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)]">
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)] leading-tight">
                   Let&apos;s build something dependable.
                 </h2>
-                <p className="mt-3 text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
+                <p className="mt-3 text-[15px] sm:text-base text-[var(--text-secondary)] leading-[1.7]">
                   Looking for an AI &amp; Data Science Engineer or Full-Stack ML Engineer? Send a
                   quick note or copy my email directly.
                 </p>
@@ -100,14 +100,14 @@ export function ContactSection() {
               {/* Open to Work Pulse */}
               <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-1.5">
                 <span className="h-2 w-2 rounded-full bg-[var(--accent)] animate-pulse" />
-                <span className="font-mono-label text-xs text-[var(--accent)]">
+                <span className="font-mono-label text-xs font-semibold text-[var(--accent)]">
                   Typically replies within 24 hours
                 </span>
               </div>
 
               {/* Click-to-Copy Email Pill */}
               <div>
-                <p className="font-mono-label text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                <p className="font-mono-label text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
                   Direct Email
                 </p>
                 <button
@@ -119,7 +119,7 @@ export function ContactSection() {
                     <Mail className="h-4 w-4 text-[var(--accent)] shrink-0" />
                     <span className="truncate">{SITE_CONFIG.email}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] px-2.5 py-1 font-mono-label text-[11px] text-[var(--accent)] shrink-0">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] px-2.5 py-1 font-mono-label text-xs font-semibold text-[var(--accent)] shrink-0">
                     {copied ? (
                       <>
                         <Check className="h-3 w-3" />
@@ -181,7 +181,7 @@ export function ContactSection() {
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5"
+                      className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1.5"
                     >
                       Your name
                     </label>
@@ -192,13 +192,13 @@ export function ContactSection() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Sara Ahmed"
-                      className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+                      className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5"
+                      className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1.5"
                     >
                       Your email
                     </label>
@@ -209,7 +209,7 @@ export function ContactSection() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="sara@company.com"
-                      className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+                      className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -217,7 +217,7 @@ export function ContactSection() {
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5"
+                    className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1.5"
                   >
                     Message
                   </label>
@@ -228,7 +228,7 @@ export function ContactSection() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Tell me about the role, team, or project you have in mind..."
-                    className="w-full resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+                    className="w-full resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
                   />
                 </div>
 

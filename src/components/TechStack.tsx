@@ -56,14 +56,14 @@ export function TechStack() {
           className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4"
         >
           <div className="max-w-2xl">
-            <p className="font-mono-label text-xs uppercase tracking-[0.16em] text-[var(--accent)] mb-2">
-              02 · Tech Stack & Ecosystem
+            <p className="font-mono-label text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)] mb-2">
+              02 · Tech Stack &amp; Ecosystem
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)]">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)] leading-tight">
               Tools I use to go from raw data to shipped systems.
             </h2>
           </div>
-          <p className="text-sm text-[var(--text-muted)] max-w-sm">
+          <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed max-w-sm">
             Hover the floating logo ribbon to pause, or filter all{' '}
             <span className="font-semibold text-[var(--text-primary)]">{TECH_STACK.length}</span>{' '}
             technologies by layer below.
@@ -141,7 +141,7 @@ export function TechStack() {
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer border ${
                   isActive
                     ? 'bg-[var(--accent)] text-white border-[var(--accent)] shadow-md shadow-emerald-500/20'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]'
+                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <span>{category}</span>
@@ -149,7 +149,7 @@ export function TechStack() {
                   className={`font-mono-label text-[11px] rounded-full px-1.5 py-0.5 ${
                     isActive
                       ? 'bg-white/20 text-white'
-                      : 'bg-[var(--bg-stage)] text-[var(--text-muted)]'
+                      : 'bg-[var(--bg-stage)] text-[var(--text-secondary)]'
                   }`}
                 >
                   {countsByCategory[category]}
@@ -176,10 +176,10 @@ export function TechStack() {
                 <BrandIcon iconKey={item.iconKey} size={18} />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
+                <p className="truncate text-[13px] sm:text-sm font-semibold text-[var(--text-primary)]">
                   {item.name}
                 </p>
-                <p className="truncate text-[10px] text-[var(--text-muted)]">{item.category}</p>
+                <p className="truncate text-[11px] text-[var(--text-muted)]">{item.category}</p>
               </div>
             </div>
           ))}

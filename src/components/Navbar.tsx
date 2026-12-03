@@ -32,7 +32,7 @@ export function Navbar({ activeSection, theme, onToggleTheme }: NavbarProps) {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-60" />
             <span className="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 bg-[var(--accent)]" />
           </span>
-          <span className="font-display tracking-tight text-xs sm:text-[15px]">
+          <span className="font-display tracking-tight text-[13px] sm:text-[15px]">
             {SITE_CONFIG.shortName}
           </span>
         </a>
@@ -40,17 +40,17 @@ export function Navbar({ activeSection, theme, onToggleTheme }: NavbarProps) {
         <span className="hidden sm:block h-4 w-px bg-[var(--border)]" aria-hidden="true" />
 
         {/* Scroll-spy links */}
-        <div className="flex items-center gap-0 sm:gap-1">
+        <div className="flex items-center gap-0.5 sm:gap-1">
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.id;
             return (
               <a
                 key={link.id}
                 href={`#${link.id}`}
-                className={`relative rounded-full px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-sm font-medium transition-colors whitespace-nowrap ${
+                className={`relative rounded-full px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'text-[var(--text-primary)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    ? 'text-[var(--text-primary)] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {isActive && (
@@ -74,7 +74,7 @@ export function Navbar({ activeSection, theme, onToggleTheme }: NavbarProps) {
           onClick={onToggleTheme}
           aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           title={`Switch to ${theme === 'dark' ? 'Mist Light' : 'Obsidian Dark'} mode`}
-          className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--accent-soft)] transition-colors cursor-pointer"
+          className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--accent-soft)] transition-colors cursor-pointer"
         >
           {theme === 'dark' ? <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
         </button>

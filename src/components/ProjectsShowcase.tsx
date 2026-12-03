@@ -82,13 +82,13 @@ export function ProjectsShowcase({ onExpandProject }: ProjectsShowcaseProps) {
           transition={{ duration: 0.45 }}
           className="mb-12 max-w-2xl"
         >
-          <p className="font-mono-label text-xs uppercase tracking-[0.16em] text-[var(--accent)] mb-2">
+          <p className="font-mono-label text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)] mb-2">
             03 · Selected Work (5 Projects)
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)]">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)] leading-tight">
             Real problems, plain results, zero black-box hype.
           </h2>
-          <p className="mt-3 text-base text-[var(--text-muted)] leading-relaxed">
+          <p className="mt-3 text-[15px] sm:text-base text-[var(--text-secondary)] leading-[1.7]">
             Scroll through each project to see how it works under the hood—click any preview card to
             inspect it up close.
           </p>
@@ -131,7 +131,7 @@ export function ProjectsShowcase({ onExpandProject }: ProjectsShowcaseProps) {
                       <span className="font-mono-label text-xs font-semibold rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] px-2.5 py-0.5 text-[var(--accent)]">
                         {project.indexLabel}
                       </span>
-                      <span className="font-mono-label text-xs text-[var(--text-muted)]">
+                      <span className="font-mono-label text-xs font-medium text-[var(--text-secondary)]">
                         {project.roleTag}
                       </span>
                     </div>
@@ -176,7 +176,7 @@ export function ProjectsShowcase({ onExpandProject }: ProjectsShowcaseProps) {
                   <h3 className="font-display text-2xl sm:text-[26px] font-bold text-[var(--text-primary)]">
                     {project.title}
                   </h3>
-                  <p className="mt-1.5 text-sm sm:text-base font-medium text-[var(--text-secondary)] leading-snug">
+                  <p className="mt-1.5 text-[15px] sm:text-base font-medium text-[var(--text-primary)] leading-relaxed">
                     {project.plainHeadline}
                   </p>
 
@@ -193,10 +193,10 @@ export function ProjectsShowcase({ onExpandProject }: ProjectsShowcaseProps) {
                     {project.stats.map((stat) => (
                       <span
                         key={stat.label}
-                        className={`rounded-full px-3 py-1 font-mono-label text-xs font-medium border ${
+                        className={`rounded-full px-3 py-1 font-mono-label text-xs font-semibold border ${
                           stat.highlight
                             ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]'
-                            : 'bg-[var(--bg-stage)] border-[var(--border)] text-[var(--text-secondary)]'
+                            : 'bg-[var(--bg-stage)] border-[var(--border-strong)] text-[var(--text-primary)]'
                         }`}
                       >
                         {stat.label}
@@ -205,14 +205,14 @@ export function ProjectsShowcase({ onExpandProject }: ProjectsShowcaseProps) {
                   </div>
 
                   {/* Plain-English Summary + 3 Impact Bullets */}
-                  <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-4">
+                  <p className="text-[15px] text-[var(--text-secondary)] leading-[1.7] mb-4">
                     {project.summary}
                   </p>
 
-                  <ul className="space-y-2 text-sm text-[var(--text-muted)] leading-relaxed mb-5">
+                  <ul className="space-y-2.5 text-[15px] text-[var(--text-secondary)] leading-[1.7] mb-5">
                     {project.bullets.map((bullet) => (
-                      <li key={bullet} className="flex items-start gap-2.5">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                      <li key={bullet} className="flex items-start gap-3">
+                        <span className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
                         <span>{bullet}</span>
                       </li>
                     ))}
@@ -223,7 +223,7 @@ export function ProjectsShowcase({ onExpandProject }: ProjectsShowcaseProps) {
                     {project.tech.map((t) => (
                       <span
                         key={t.name}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-stage)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-stage)] px-2.5 py-1 text-xs sm:text-[13px] font-medium text-[var(--text-primary)]"
                       >
                         <BrandIcon iconKey={t.iconKey} size={14} />
                         {t.name}

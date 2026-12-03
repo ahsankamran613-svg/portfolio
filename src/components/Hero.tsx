@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, GraduationCap, MapPin } from 'lucide-react';
 import { EDUCATION, SITE_CONFIG } from '@/data/portfolio';
 import { HeroInteractiveMascot, type HeroCtaCue } from './HeroInteractiveMascot';
 
@@ -36,7 +36,7 @@ export function Hero() {
               className="inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5"
             >
               <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]" />
-              <span className="font-mono-label text-[11px] sm:text-xs font-medium text-[var(--accent)] leading-snug">
+              <span className="font-mono-label text-[11px] sm:text-xs font-semibold text-[var(--accent)] leading-snug">
                 {SITE_CONFIG.availability}
               </span>
             </motion.div>
@@ -45,15 +45,15 @@ export function Hero() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.06 }}
-              className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-base sm:text-lg tracking-tight"
+              className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-2.5 gap-y-0.5 tracking-tight"
             >
-              <span className="font-display font-bold text-[var(--text-primary)]">
+              <span className="font-display text-lg sm:text-xl font-bold text-[var(--text-primary)]">
                 {SITE_CONFIG.name}
               </span>
-              <span aria-hidden="true" className="text-[var(--accent)] font-bold">
+              <span aria-hidden="true" className="hidden sm:inline text-[var(--accent)] font-bold">
                 ·
               </span>
-              <span className="font-semibold text-[var(--text-secondary)]">
+              <span className="text-[15px] sm:text-lg font-medium text-[var(--text-secondary)]">
                 AI &amp; Data Science Engineer
               </span>
             </motion.p>
@@ -62,7 +62,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.12 }}
-              className="font-display text-4xl sm:text-5xl lg:text-[64px] font-bold leading-[1.04] text-[var(--text-primary)]"
+              className="font-display text-4xl sm:text-5xl lg:text-[64px] font-bold leading-[1.08] text-[var(--text-primary)]"
             >
               {SITE_CONFIG.headlineLine1}
               <br />
@@ -73,7 +73,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.18 }}
-              className="max-w-[60ch] text-base sm:text-[17px] leading-[1.7] text-[var(--text-muted)]"
+              className="max-w-[50ch] text-[17px] sm:text-lg leading-[1.7] text-[var(--text-secondary)]"
             >
               {SITE_CONFIG.intro}
             </motion.p>
@@ -113,24 +113,23 @@ export function Hero() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.55, delay: 0.32 }}
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 text-xs sm:text-sm text-[var(--text-muted)]"
+              className="flex flex-col gap-2 pt-3 text-sm text-[var(--text-secondary)]"
             >
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
-                {SITE_CONFIG.location}
-              </span>
-              <span aria-hidden="true" className="text-[var(--border-strong)]">
-                ·
-              </span>
-              <span>
-                {EDUCATION.degree} · {EDUCATION.institution}
-              </span>
-              <span aria-hidden="true" className="text-[var(--border-strong)]">
-                ·
-              </span>
-              <span className="font-medium text-[var(--text-secondary)]">
-                CGPA {EDUCATION.cgpa}
-              </span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
+                  <MapPin className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                  {SITE_CONFIG.location}
+                </span>
+                <span className="inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono-label text-xs font-semibold text-[var(--accent)]">
+                  CGPA {EDUCATION.cgpa}
+                </span>
+              </div>
+              <p className="inline-flex items-start gap-1.5 text-[13.5px] sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+                <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+                <span>
+                  {EDUCATION.degree} · {EDUCATION.institution}
+                </span>
+              </p>
             </motion.div>
           </div>
 

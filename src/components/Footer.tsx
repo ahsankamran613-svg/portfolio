@@ -9,12 +9,12 @@ export function Footer() {
           <p className="font-display text-sm font-semibold text-[var(--text-primary)]">
             {SITE_CONFIG.headlineLine1} {SITE_CONFIG.headlineLine2}
           </p>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
+          <p className="text-[13px] text-[var(--text-secondary)] mt-1">
             © 2026 {SITE_CONFIG.name} · {SITE_CONFIG.location}
           </p>
         </div>
 
-        <div className="flex items-center gap-5 text-xs font-medium text-[var(--text-muted)]">
+        <div className="flex items-center gap-5 text-[13px] font-medium text-[var(--text-secondary)]">
           <a href="#about" className="hover:text-[var(--accent)] transition-colors">
             About
           </a>

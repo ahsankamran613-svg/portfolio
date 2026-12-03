@@ -75,7 +75,7 @@ export function LightboxModal({ project, onClose }: LightboxModalProps) {
 
             {/* Footer caption + links */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[var(--border)] px-5 py-4">
-              <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-xl leading-relaxed">
+              <p className="text-sm text-[var(--text-secondary)] max-w-xl leading-relaxed">
                 {project.previewCaption}
               </p>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
