@@ -49,7 +49,12 @@ export function ContactSection() {
         const res = await fetch(SITE_CONFIG.formEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name, email, message }),
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            message: message.trim(),
+            _subject: `Portfolio inquiry from ${name.trim()}`,
+          }),
         });
         if (!res.ok) throw new Error('Submission failed');
         setSubmitState('sent');

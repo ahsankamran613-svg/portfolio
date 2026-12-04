@@ -44,18 +44,17 @@ export const SITE_CONFIG = {
   headlineLine2: 'Systems that ship.',
   intro:
     'I build practical AI tools, data systems, and web apps. I like keeping things clear, measurable, and genuinely useful.',
-  availability: 'Open to AI, Data Science & ML Engineering Roles',
-  location: 'Rawalpindi, Pakistan',
+  availability: 'Open to Remote AI, Data Science & ML Roles · Worldwide (PKT / UTC+5)',
+  location: 'Remote Worldwide · PKT (UTC+5) — MENA, UK/EU & US East Overlap',
   email: 'ahsankamran613@gmail.com',
   linkedin: 'https://linkedin.com/in/ahsan-kamran-8475b5249',
   github: 'https://github.com/ahsankamran613-svg',
   resumeUrl: '/resume.pdf',
   /**
-   * Optional Formspree or Web3Forms endpoint.
-   * When left empty, the contact form gracefully opens a pre-filled email draft
-   * and confirms the message details on screen.
+   * FormSubmit AJAX endpoint (delivers submissions directly to Gmail).
+   * Falls back to a pre-filled mailto draft if cleared.
    */
-  formEndpoint: '',
+  formEndpoint: 'https://formsubmit.co/ajax/ahsankamran613@gmail.com',
 };
 
 export const EDUCATION = {
@@ -274,7 +273,7 @@ export const PROJECTS: ProjectItem[] = [
       { name: 'SHAP / LIME', iconKey: 'shap' },
       { name: 'Docker', iconKey: 'docker' },
     ],
-    liveUrl: 'https://sky-cast-seven-delta.vercel.app/#overview',
+    liveUrl: 'https://sky-cast-seven-delta.vercel.app/',
     githubUrl: 'https://github.com/ahsankamran613-svg/SkyCast',
     previewType: 'screenshot',
     screenshotPath: '/previews/skycast.png',
