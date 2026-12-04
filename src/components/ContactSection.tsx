@@ -43,18 +43,36 @@ export function ContactSection() {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) return;
 
-    if (SITE_CONFIG.formEndpoint) {
+    const useWeb3Forms = Boolean(SITE_CONFIG.web3formsKey);
+    const endpoint = useWeb3Forms
+      ? 'https://api.web3forms.com/submit'
+      : SITE_CONFIG.formEndpoint;
+
+    if (endpoint) {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 10000);
       try {
         setSubmitState('submitting');
-        const res = await fetch(SITE_CONFIG.formEndpoint, {
+        const payload = useWeb3Forms
+          ? {
+              access_key: SITE_CONFIG.web3formsKey,
+              subject: `Portfolio inquiry from ${name.trim()}`,
+              from_name: name.trim(),
+              name: name.trim(),
+              email: email.trim(),
+              message: message.trim(),
+            }
+          : {
+              name: name.trim(),
+              email: email.trim(),
+              message: message.trim(),
+              _subject: `Portfolio inquiry from ${name.trim()}`,
+            };
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            message: message.trim(),
-            _subject: `Portfolio inquiry from ${name.trim()}`,
-          }),
+          body: JSON.stringify(payload),
+          signal: controller.signal,
         });
         if (!res.ok) throw new Error('Submission failed');
         setSubmitState('sent');
@@ -63,6 +81,8 @@ export function ContactSection() {
         setMessage('');
       } catch {
         setSubmitState('error');
+      } finally {
+        window.clearTimeout(timer);
       }
       return;
     }

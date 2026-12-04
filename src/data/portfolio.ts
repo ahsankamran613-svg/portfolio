@@ -51,10 +51,11 @@ export const SITE_CONFIG = {
   github: 'https://github.com/ahsankamran613-svg',
   resumeUrl: '/resume.pdf',
   /**
-   * FormSubmit AJAX endpoint (delivers submissions directly to Gmail).
-   * Falls back to a pre-filled mailto draft if cleared.
+   * Optional Formspree endpoint (https://formspree.io/f/xxxx) OR Web3Forms access key.
+   * When both are empty, the contact form opens a pre-filled email draft immediately.
    */
-  formEndpoint: 'https://formsubmit.co/ajax/ahsankamran613@gmail.com',
+  formEndpoint: '',
+  web3formsKey: '',
 };
 
 export const EDUCATION = {
