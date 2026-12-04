@@ -50,12 +50,6 @@ export const SITE_CONFIG = {
   linkedin: 'https://linkedin.com/in/ahsan-kamran-8475b5249',
   github: 'https://github.com/ahsankamran613-svg',
   resumeUrl: '/resume.pdf',
-  /**
-   * Optional Formspree endpoint (https://formspree.io/f/xxxx) OR Web3Forms access key.
-   * When both are empty, the contact form opens a pre-filled email draft immediately.
-   */
-  formEndpoint: '',
-  web3formsKey: '',
 };
 
 export const EDUCATION = {
