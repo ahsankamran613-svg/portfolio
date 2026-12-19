@@ -58,7 +58,7 @@ export const EDUCATION = {
   campus: 'Islamabad Campus',
   degree: 'Bachelor of Science in Data Science',
   cgpa: '3.16 / 4.0',
-  graduation: 'Graduating December 2026',
+  graduation: 'December 2026',
   courses: [
     'Artificial Intelligence',
     'Machine Learning',
