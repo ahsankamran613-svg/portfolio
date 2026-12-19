@@ -254,7 +254,7 @@ function MeasuredRagDiagram() {
       {/* Hybrid + Ragas Gate */}
       <rect x="192" y="84" width="130" height="68" rx="16" fill="var(--bg-surface)" stroke="var(--accent)" strokeWidth="2" />
       <text x="257" y="108" textAnchor="middle" fill="var(--accent)" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)">
-        98.2% HYBRID
+        98.2% MRR@5
       </text>
       <text x="257" y="125" textAnchor="middle" fill="var(--text-primary)" fontSize="10" fontFamily="var(--font-sans)">
         Gemini API + Ragas
@@ -354,11 +354,11 @@ export function ProjectVisualStage({
   return (
     <div className="rounded-3xl border border-[var(--border)] bg-[var(--bg-stage)] p-6 shadow-[var(--shadow-card)]">
       {/* Stage Top Bar */}
-      <div className="flex items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-4 border-b border-[var(--border)]">
         <span className="font-mono-label text-xs uppercase tracking-wider text-[var(--accent)] whitespace-nowrap shrink-0">
           Architecture · {activeProject.indexLabel} / 0{projects.length}
         </span>
-        <span className="font-mono-label text-xs font-medium text-[var(--text-secondary)] truncate">
+        <span className="font-mono-label text-xs font-medium text-[var(--text-secondary)]">
           {activeProject.roleTag}
         </span>
       </div>

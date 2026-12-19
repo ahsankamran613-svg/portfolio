@@ -1,75 +1,10 @@
-import type { SimpleIcon } from 'simple-icons';
-import {
-  siAmazonwebservices,
-  siAnthropic,
-  siDocker,
-  siFastapi,
-  siGit,
-  siGithub,
-  siGithubactions,
-  siGooglegemini,
-  siHuggingface,
-  siJavascript,
-  siKubernetes,
-  siLangchain,
-  siMaplibre,
-  siNextdotjs,
-  siNumpy,
-  siOpencv,
-  siOpenjdk,
-  siPandas,
-  siPlotly,
-  siPostgresql,
-  siPython,
-  siPytorch,
-  siReact,
-  siScikitlearn,
-  siSqlite,
-  siStreamlit,
-  siSupabase,
-  siTailwindcss,
-  siTypescript,
-  siVercel,
-} from 'simple-icons';
+import { SIMPLE_ICON_MAP } from '@/data/brandIcons';
 
 interface BrandIconProps {
   iconKey: string;
   size?: number;
   className?: string;
 }
-
-const SIMPLE_ICON_MAP: Record<string, SimpleIcon> = {
-  python: siPython,
-  typescript: siTypescript,
-  javascript: siJavascript,
-  java: siOpenjdk,
-  pytorch: siPytorch,
-  huggingface: siHuggingface,
-  langchain: siLangchain,
-  gemini: siGooglegemini,
-  scikitlearn: siScikitlearn,
-  opencv: siOpencv,
-  fastapi: siFastapi,
-  postgresql: siPostgresql,
-  supabase: siSupabase,
-  sqlite: siSqlite,
-  pandas: siPandas,
-  numpy: siNumpy,
-  nextjs: siNextdotjs,
-  react: siReact,
-  tailwindcss: siTailwindcss,
-  streamlit: siStreamlit,
-  plotly: siPlotly,
-  maplibre: siMaplibre,
-  aws: siAmazonwebservices,
-  docker: siDocker,
-  kubernetes: siKubernetes,
-  vercel: siVercel,
-  git: siGit,
-  github: siGithub,
-  githubactions: siGithubactions,
-  anthropic: siAnthropic,
-};
 
 // Dark monochrome icons that should adapt cleanly to theme text color
 const MONOCHROME_KEYS = new Set(['nextjs', 'vercel', 'github', 'anthropic', 'sql']);
@@ -83,6 +18,9 @@ const ADAPTIVE_HEX_OVERRIDES: Record<string, string> = {
   numpy: '#4DABCF',
   sqlite: '#38BDF8',
   plotly: '#636EFA',
+  r: '#60A5FA',
+  nodejs: '#5FA04E',
+  pytest: '#38BDF8',
 };
 
 export function BrandIcon({ iconKey, size = 18, className = '' }: BrandIconProps) {
@@ -201,6 +139,20 @@ export function BrandIcon({ iconKey, size = 18, className = '' }: BrandIconProps
         <svg viewBox="0 0 24 24" width={size} height={size} className={`shrink-0 ${className}`} fill="none">
           <rect x="4" y="4" width="16" height="16" rx="4" fill="#10B981" fillOpacity="0.18" stroke="#10B981" strokeWidth="1.8" />
           <path d="M7.5 15.5V8.5L12 13l4.5-4.5v7" stroke="#10B981" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'sqlserver':
+      return (
+        <svg viewBox="0 0 24 24" width={size} height={size} className={`shrink-0 ${className}`} fill="none">
+          <ellipse cx="12" cy="6" rx="7" ry="2.8" stroke="#F43F5E" strokeWidth="1.8" />
+          <path d="M5 6v6c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V6" stroke="#F43F5E" strokeWidth="1.8" />
+          <path d="M5 12v6c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8v-6" stroke="#FB7185" strokeWidth="1.8" />
+        </svg>
+      );
+    case 'flashrank':
+      return (
+        <svg viewBox="0 0 24 24" width={size} height={size} className={`shrink-0 ${className}`} fill="none">
+          <path d="M13 3L6 13h5.5l-1 8 7.5-10H12.5l.5-8z" fill="#F59E0B" fillOpacity="0.22" stroke="#F59E0B" strokeWidth="1.8" strokeLinejoin="round" />
         </svg>
       );
     default:

@@ -15,7 +15,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'framer-motion': ['framer-motion'],
-          icons: ['lucide-react', 'simple-icons'],
+          icons: ['lucide-react'],
         },
       },
     },

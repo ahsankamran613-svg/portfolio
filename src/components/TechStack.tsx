@@ -165,7 +165,7 @@ export function TechStack() {
           initial={{ opacity: 0.65, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"
         >
           {filteredItems.map((item) => (
             <div
@@ -176,7 +176,7 @@ export function TechStack() {
                 <BrandIcon iconKey={item.iconKey} size={18} />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[13px] sm:text-sm font-semibold text-[var(--text-primary)]">
+                <p className="text-[13px] sm:text-sm font-semibold leading-snug text-[var(--text-primary)]">
                   {item.name}
                 </p>
                 <p className="truncate text-[11px] text-[var(--text-muted)]">{item.category}</p>

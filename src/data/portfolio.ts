@@ -44,8 +44,9 @@ export const SITE_CONFIG = {
   headlineLine2: 'Systems that ship.',
   intro:
     'I build practical AI tools, data systems, and web apps. I like keeping things clear, measurable, and genuinely useful.',
-  availability: 'Open to Remote AI, Data Science & ML Roles · Worldwide (PKT / UTC+5)',
-  location: 'Remote Worldwide · PKT (UTC+5) — MENA, UK/EU & US East Overlap',
+  availability:
+    'Open to Onsite (Islamabad / Rawalpindi), Hybrid & Remote Roles · Available Immediately',
+  location: 'Islamabad / Rawalpindi, Pakistan · Onsite, Hybrid & Remote Worldwide (UTC+5)',
   email: 'ahsankamran613@gmail.com',
   linkedin: 'https://linkedin.com/in/ahsan-kamran-8475b5249',
   github: 'https://github.com/ahsankamran613-svg',
@@ -57,7 +58,7 @@ export const EDUCATION = {
   campus: 'Islamabad Campus',
   degree: 'Bachelor of Science in Data Science',
   cgpa: '3.16 / 4.0',
-  graduation: 'Expected December 2026',
+  graduation: 'Graduating December 2026',
   courses: [
     'Artificial Intelligence',
     'Machine Learning',
@@ -123,6 +124,7 @@ export const TECH_STACK: TechItem[] = [
   { name: 'JavaScript', category: 'Languages', iconKey: 'javascript' },
   { name: 'Java', category: 'Languages', iconKey: 'java' },
   { name: 'SQL', category: 'Languages', iconKey: 'sql', featured: true },
+  { name: 'R', category: 'Languages', iconKey: 'r' },
 
   // AI / ML & Agents
   { name: 'PyTorch', category: 'AI / ML & Agents', iconKey: 'pytorch', featured: true },
@@ -136,13 +138,16 @@ export const TECH_STACK: TechItem[] = [
   { name: 'Gemini API', category: 'AI / ML & Agents', iconKey: 'gemini', featured: true },
   { name: 'Groq API', category: 'AI / ML & Agents', iconKey: 'groq' },
   { name: 'Cohere Rerank', category: 'AI / ML & Agents', iconKey: 'cohere' },
+  { name: 'FlashRank', category: 'AI / ML & Agents', iconKey: 'flashrank' },
   { name: 'Scikit-learn', category: 'AI / ML & Agents', iconKey: 'scikitlearn', featured: true },
   { name: 'SHAP / LIME', category: 'AI / ML & Agents', iconKey: 'shap' },
   { name: 'OpenCV', category: 'AI / ML & Agents', iconKey: 'opencv' },
 
   // Backend & Data
   { name: 'FastAPI', category: 'Backend & Data', iconKey: 'fastapi', featured: true },
+  { name: 'Node.js', category: 'Backend & Data', iconKey: 'nodejs' },
   { name: 'PostgreSQL', category: 'Backend & Data', iconKey: 'postgresql', featured: true },
+  { name: 'SQL Server', category: 'Backend & Data', iconKey: 'sqlserver' },
   { name: 'Supabase', category: 'Backend & Data', iconKey: 'supabase', featured: true },
   { name: 'ChromaDB', category: 'Backend & Data', iconKey: 'chromadb' },
   { name: 'BM25', category: 'Backend & Data', iconKey: 'bm25' },
@@ -166,6 +171,7 @@ export const TECH_STACK: TechItem[] = [
   { name: 'Vercel', category: 'Cloud & DevOps', iconKey: 'vercel', featured: true },
   { name: 'Git & GitHub', category: 'Cloud & DevOps', iconKey: 'github' },
   { name: 'GitHub Actions', category: 'Cloud & DevOps', iconKey: 'githubactions' },
+  { name: 'Pytest', category: 'Cloud & DevOps', iconKey: 'pytest' },
 ];
 
 export const PROJECTS: ProjectItem[] = [
@@ -284,15 +290,15 @@ export const PROJECTS: ProjectItem[] = [
     plainHeadline:
       'An honest document search engine that cites every single answer, refuses to guess when info is missing, and proves its speed on a 50-question benchmark.',
     summary:
-      'Most document chatbots happily invent facts when a PDF does not contain the answer. Measured RAG benchmarks 4 retrieval modes across a 50-question automated test suite—proving that Hybrid search (BM25 + vectors) beats Cohere reranking in accuracy (98.2%) while running nearly twice as fast (4.2s vs. 7.6s).',
+      'Most document chatbots happily invent facts when a PDF does not contain the answer. Measured RAG benchmarks 4 retrieval modes across a 50-question automated Ragas suite—proving that Hybrid search (BM25 + vectors via RRF) beats Cohere reranking on MRR@5 (98.2% vs. 97.6%, with 100% Hit@5) while running nearly twice as fast (4.2s vs. 7.6s).',
     stats: [
-      { label: '98.2% hybrid accuracy', highlight: true },
+      { label: '98.2% MRR@5 · 100% Hit@5', highlight: true },
       { label: '4.2s vs 7.6s (~2× faster)' },
-      { label: '50-Q automated benchmark' },
+      { label: '50-Q Ragas benchmark' },
     ],
     bullets: [
-      'Ran a 50-question automated benchmark across 4 retrieval modes: Hybrid search (BM25 + ChromaDB vectors) beat Cohere reranking in accuracy (98.2%) while running nearly 2× faster (4.2s vs. 7.6s).',
-      'Evaluated with Ragas and powered by Gemini API so every answer cites exact source chunks and politely refuses when a question goes outside the uploaded documents.',
+      'Ran a 50-question automated Ragas benchmark across 4 retrieval modes: Hybrid search (BM25 + ChromaDB vectors via RRF) beat Cohere reranking on MRR@5 (98.2% vs. 97.6%) with 100% Hit@5 while running nearly 2× faster (4.2s vs. 7.6s).',
+      'Evaluated with Ragas and powered by Gemini API for 100% Faithfulness and 100% Refusal Accuracy—citing exact source chunks and refusing cleanly when a question goes outside the uploaded documents.',
       'Surfaces exact speed-vs-accuracy trade-offs side by side so teams can pick the right retrieval strategy with evidence instead of guesswork.',
     ],
     tech: [
@@ -301,12 +307,13 @@ export const PROJECTS: ProjectItem[] = [
       { name: 'BM25', iconKey: 'bm25' },
       { name: 'Gemini API', iconKey: 'gemini' },
       { name: 'Cohere Rerank', iconKey: 'cohere' },
+      { name: 'FlashRank', iconKey: 'flashrank' },
       { name: 'Ragas', iconKey: 'ragas' },
     ],
     githubUrl: 'https://github.com/ahsankamran613-svg/EvalRag',
     previewType: 'interactive',
     previewCaption:
-      'Measured RAG (EvalRag) benchmark console — 50-question automated suite showing Hybrid search achieving 98.2% accuracy in 4.2s vs. 7.6s with reranking.',
+      'Measured RAG (EvalRag) benchmark console — 50-question automated Ragas suite showing Hybrid (RRF) achieving 98.2% MRR@5 and 100% Hit@5 in 4.2s vs. 7.6s with reranking.',
   },
   {
     id: 'kubeheal',

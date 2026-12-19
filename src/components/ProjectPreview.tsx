@@ -7,16 +7,20 @@ interface ProjectPreviewProps {
   expanded?: boolean;
 }
 
-function MeasuredRagMockUI() {
+function MeasuredRagMockUI({ expanded = false }: { expanded?: boolean }) {
   const modes = [
-    { name: 'Hybrid (BM25 + Dense)', hit: 98.2, label: '98.2% · 4.2s (Winner)', best: true },
-    { name: 'Hybrid + Cohere Rerank', hit: 95, label: '7.6s (~2× slower)', best: false },
-    { name: 'Dense Vector Only', hit: 84, label: 'ChromaDB semantic', best: false },
+    { name: 'Hybrid (RRF · BM25 + Dense)', hit: 98.2, label: '98.2% MRR@5 · 4.2s', best: true },
+    { name: 'Hybrid + Cohere Rerank', hit: 97.6, label: '97.6% MRR@5 · 7.6s', best: false },
+    { name: 'Dense Vector Only', hit: 92.7, label: 'ChromaDB semantic', best: false },
     { name: 'BM25 Keyword Only', hit: 76, label: 'Exact term match', best: false },
   ];
 
   return (
-    <div className="h-full w-full flex flex-col justify-between bg-[#0B1218] text-slate-100 p-4 sm:p-5">
+    <div
+      className={`h-full w-full flex flex-col justify-between bg-[#0B1218] text-slate-100 p-4 sm:p-5 ${
+        expanded ? '' : 'pb-12 sm:pb-12'
+      }`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
         <div className="flex items-center gap-2 min-w-0">
           <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
@@ -31,9 +35,9 @@ function MeasuredRagMockUI() {
 
       <div className="grid grid-cols-2 gap-2.5 my-3">
         <div className="rounded-xl bg-emerald-950/40 border border-emerald-500/30 p-3 min-w-0">
-          <p className="font-mono-label text-[10px] text-emerald-300">HYBRID ACCURACY</p>
+          <p className="font-mono-label text-[10px] text-emerald-300">HYBRID MRR@5</p>
           <p className="text-2xl font-bold text-white mt-0.5">98.2%</p>
-          <p className="text-[11px] text-slate-300">Beat reranking on 50 Qs</p>
+          <p className="text-[11px] text-slate-300">100% Hit@5 · Beat rerank</p>
         </div>
         <div className="rounded-xl bg-slate-900 border border-slate-800 p-3 min-w-0">
           <p className="font-mono-label text-[10px] text-sky-400">SPEED ADVANTAGE</p>
@@ -65,9 +69,13 @@ function MeasuredRagMockUI() {
   );
 }
 
-function KubeHealMockUI() {
+function KubeHealMockUI({ expanded = false }: { expanded?: boolean }) {
   return (
-    <div className="h-full w-full flex flex-col justify-between bg-[#090E14] text-slate-100 p-4 sm:p-5">
+    <div
+      className={`h-full w-full flex flex-col justify-between bg-[#090E14] text-slate-100 p-4 sm:p-5 ${
+        expanded ? '' : 'pb-12 sm:pb-12'
+      }`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
         <div className="flex items-center gap-2 min-w-0">
           <Terminal className="h-4 w-4 shrink-0 text-emerald-400" />
@@ -134,10 +142,10 @@ export function ProjectPreview({ project, onExpand, expanded = false }: ProjectP
 
     switch (project.id) {
       case 'measured-rag':
-        return <MeasuredRagMockUI />;
+        return <MeasuredRagMockUI expanded={expanded} />;
       case 'kubeheal':
       default:
-        return <KubeHealMockUI />;
+        return <KubeHealMockUI expanded={expanded} />;
     }
   };
 
